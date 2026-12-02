@@ -1,0 +1,35 @@
+---
+title: Forms Overview
+description: How dynamic forms are configured in DynoTools via templateTabs and tableFields / list_of_fields.
+---
+
+# Dynamic Forms Overview
+
+DynoTools me har form JSON metadata ke basis par dynamically render hota hai (`FormComponent` + `FormFieldComponent`). Aapko har form ke liye alag HTML ya TypeScript file nahi likhni padti.
+
+## Form Lifecycle
+
+1. User kisi **Tab** par `+ Add` button ya grid row ke `Edit` action par click karta hai.
+2. Template metadata se active tab ke `fields` (`form_fields`) load hote hain.
+3. Angular Reactive `FormGroup` dynamically controls create karta hai (`FormCreationService` & `FormControlService`).
+4. Har field `field.type` aur `field.datatype` ke according render hota hai.
+5. Submit karne par `SaveFormData` API call hoti hai aur grid auto-refresh ho jaata hai.
+
+## Common Field Metadata Properties
+
+```json
+{
+  "field_name": "company_name",
+  "label": "Company Name",
+  "type": "text",
+  "datatype": "text",
+  "placeholder": "Enter company name",
+  "is_mandatory": true,
+  "is_disabled": false,
+  "field_class": "col-md-6",
+  "min_length": 2,
+  "max_length": 120
+}
+```
+
+Next: Explore all supported [Input Types](/docs/forms-and-inputs/input-types) and [Validations & Rules](/docs/forms-and-inputs/validations-and-rules).

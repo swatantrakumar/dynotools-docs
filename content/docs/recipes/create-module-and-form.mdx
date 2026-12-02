@@ -1,0 +1,28 @@
+---
+title: Create a Module, Form & Grid
+description: End-to-end checklist for building a complete feature in DynoTools from scratch.
+---
+
+# Recipe: Create a Complete Module, Form & Grid
+
+Ye checklist follow karke aap DynoTools me ek naya end-to-end screen setup kar sakte hain:
+
+## 1. Create Module & Menu
+- Module define karein (`name`, `title`, `description`, `icon`).
+- Uske andar Menu aur optional Submenu add karein.
+
+## 2. Configure Tab (`templateTabs`)
+- Menu ke `templateTabs` array me apna tab object add karein (`tab_name`, `label`).
+
+## 3. Add Form Fields (`tableFields`)
+- Har field ke liye `field_name`, `label`, `type`, aur `is_mandatory` configure karein.
+- Reference lookups ke liye `dropdown` ya `typeahead` with `api_params` set karein.
+- Validation ya dependency rules ke liye `min_length`, `max_length`, `mask`, aur `checkIf` add karein.
+
+## 4. Configure Grid (`grid`)
+- `grid_view` choose karein (`tableView`, `cardView`, `chartView`, `inlineFormView`, etc.).
+- `gridColumns` map karein aur export/edit options enable karein.
+
+## 5. Assign Permissions
+- Target user role ke liye `view`, `add`, `edit`, `delete`, aur `export` permissions grant karein.
+- Sidebar/Header se menu open karke form submission aur grid listing verify karein.

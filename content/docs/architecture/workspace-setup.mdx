@@ -1,0 +1,39 @@
+---
+title: Workspace & Modules Setup
+description: How Modules, Menus, Submenus, Navigation Layouts (Vertical vs Horizontal), and Themes work in DynoTools.
+---
+
+# Workspace & Modules Setup
+
+DynoTools me poora navigation hierarchy backend metadata se dynamically load hota hai (`StorageService.GetModules()`).
+
+## Hierarchy Structure
+
+```text
+Application
+ └── Module (e.g. DEVLP, MASTER, INVENTORY)
+      └── Menu (e.g. weekday_master, user_management)
+           └── Submenu (optional nested menu item)
+                └── Template Tabs (templateTabs[])
+                     ├── Form Configuration
+                     └── Grid / View Configuration
+```
+
+## Navigation Layout Modes
+
+App settings me `menuType` ke basis par 2 layout modes support hote hain:
+
+| Mode | Behaviour | Landing Route |
+| :--- | :--- | :--- |
+| **Vertical** *(Default)* | Left collapsible sidebar drawer (`AppSidebar`), hover flyout support | `/dashboard` |
+| **Horizontal** | Top bar navigation menu (`AppHeader`) + Module launcher cards | `/home` |
+
+## Dynamic Routing Pattern
+
+Builder routes active selection ko URL me map karte hain:
+
+- `/dashboard` — Main Admin Dashboard (KPIs, Charts, ya Welcome overview)
+- `/home` — Module launcher grid (Horizontal mode)
+- `/browse/:moduleId/:menuId/:tabid` — Dynamic `BuilderComponent` jo active tab ka Form + Grid render karta hai
+- `/vdr` — Document Library / Virtual Data Room
+- `/report` — Report Form Builder

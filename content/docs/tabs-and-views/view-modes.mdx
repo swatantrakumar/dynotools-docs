@@ -1,0 +1,17 @@
+---
+title: View Modes
+description: Switching between tableView, cardView, chartView, inlineFormView, chatView, and gmapView per tab.
+---
+
+# View Modes (`grid_view`)
+
+Har tab apna primary view mode `tab.grid.grid_view` se decide karta hai (`BuilderComponent.getViewMode()`):
+
+| `grid_view` Value | Rendered Component | Purpose |
+| :--- | :--- | :--- |
+| `tableView` *(Default)* | `GridTableViewComponent` | Full data table with sorting, filters, pagination, actions, & exports |
+| `cardView` | `GridCardViewComponent` | Responsive card layout for visual items or summaries |
+| `chartView` | `ChartViewComponent` | Analytical charts & KPI visual panels |
+| `inlineFormView` | `InlineFormViewComponent` | Direct inline editable form (also default for `PUBLIC` requests) |
+| `chatView` | `ChatViewComponent` | Conversational / timeline activity thread view |
+| `gmapView` | `GmapViewComponent` | Interactive Google Maps location view |

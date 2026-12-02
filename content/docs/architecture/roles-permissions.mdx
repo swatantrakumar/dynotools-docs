@@ -1,0 +1,24 @@
+---
+title: Roles & Permissions
+description: Tab-level and action-level permission model in DynoTools (view, add, edit, delete, export, auditHistory).
+---
+
+# Roles & Permissions
+
+DynoTools me security **tab/menu level** aur **action level** dono par enforce hoti hai (`PermissionService.checkPermission(tabName, action)`).
+
+## Supported Permission Actions
+
+| Action Key | Controls |
+| :--- | :--- |
+| `view` | Tab visibility in Builder and Grid data access |
+| `add` | Create new record button & Form modal open access |
+| `edit` | Row edit button, inline editing, & form update submission |
+| `delete` | Delete / deactivate grid row confirmation action |
+| `export` | Excel (`XLSX`) aur `CSV` download buttons |
+| `auditHistory` | Record change history & version comparison modal |
+
+## Permission Configuration Tools
+
+- **Permission Tree View (`permission-tree-view`):** Hierarchical tree UI jisse role-wise modules, menus, aur tabs par granular permissions assign kiye jaate hain.
+- **Add Permission Tree Controls (`add-permission-tree-controls`):** Tree nodes par custom permission flags aur bulk select/clear operations apply karne ke liye.

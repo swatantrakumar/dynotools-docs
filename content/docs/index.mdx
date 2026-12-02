@@ -1,0 +1,37 @@
+---
+title: Introduction to DynoTools
+description: Low-code / No-code enterprise application builder — what you can build, core building blocks, and architecture overview.
+---
+
+# DynoTools Documentation
+
+**DynoTools** ek metadata-driven **Low-Code / No-Code Application Builder** hai. Isme aap JSON/template configuration ke through bina har screen ke liye naya frontend code likhe complete business applications bana sakte hain.
+
+## DynoTools se kya-kya create kiya ja sakta hai?
+
+- **Master Data & Admin Portals:** Country, State, Branch, Department, Category, Employee, aur Vendor Masters.
+- **LIMS / Operations Workflows:** Sample tracking, Parameter & Test management, Multi-stage approvals (`Pending -> In Review -> Approved`).
+- **CRM & Sales Systems:** Lead pipelines, Quotations, Orders, Invoices, aur Payment tracking.
+- **Document Management (VDR):** Folder hierarchies, Drag-and-drop uploads, S3 storage, Role-based folder permissions, aur Audit trails.
+- **Dynamic Dashboards & Reports:** MongoDB Charts, Custom Chart views, Count Dashboards, PDF generation, aur Excel/CSV exports.
+
+---
+
+## Core Building Blocks
+
+Har DynoTools application 5 main layers par chalti hai:
+
+1. **Modules & Menus:** Top-level business domains (e.g. `DEVLP`, `MASTER`, `SALES`) aur unke sidebar/header menus.
+2. **Tabs (`templateTabs`):** Har menu ke andar ek ya zyada tabs hote hain — har tab apna Form, Grid, aur Permissions define karta hai.
+3. **Forms & Input Fields:** `25+` built-in field types (`text`, `number`, `dropdown`, `typeahead`, `date`, `file`, `html_editor`, `tree_view_selection`, etc.) validations aur `checkIf` rules ke saath.
+4. **Grids & View Modes:** Data dikhane ke liye `tableView`, `cardView`, `chartView`, `inlineFormView`, `chatView`, aur `gmapView`.
+5. **Permissions & Notifications:** Tab-level aur action-level (`view`, `add`, `edit`, `delete`, `export`, `auditHistory`) access control.
+
+---
+
+## Quick Navigation
+
+- **New to DynoTools?** Start with [Workspace & Modules Setup](/docs/architecture/workspace-setup).
+- **Building Forms?** Explore [All Input Types](/docs/forms-and-inputs/input-types) and [Validations & Rules](/docs/forms-and-inputs/validations-and-rules).
+- **Configuring Grids?** Check [Grid Types](/docs/grids/grid-types) and [How to Create a Grid](/docs/grids/how-to-create-grid).
+- **Step-by-Step Tutorials:** Follow [Create a Module, Form & Grid](/docs/recipes/create-module-and-form).

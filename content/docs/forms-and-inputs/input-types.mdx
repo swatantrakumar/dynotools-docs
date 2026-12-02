@@ -1,0 +1,63 @@
+---
+title: All Input Types Reference
+description: Complete catalog of form input types and datatypes supported in DynoTools FormFieldComponent.
+---
+
+# Input Types Reference
+
+DynoTools `FormFieldComponent` me **25+ field types** built-in hain. Har field `field.type` (aur kuch cases me `field.datatype`) ke hisaab se render hota hai.
+
+## 1. Text & Identity Inputs
+
+| `type` | Supported `datatype` / Behavior | Use Case |
+| :--- | :--- | :--- |
+| `text` | `text`, `first_cap` | Standard single-line text input (`first_cap` auto-capitalizes) |
+| `password` | Password toggle (`Show` / `Hide`) | User passwords & secret tokens |
+| `email` | Built-in email pattern validation | Work & personal email addresses |
+| `mobile` | Phone number formatting | Contact & customer mobile numbers |
+| `textarea` | Multi-line text input | Notes, descriptions, remarks |
+| `gst_number` | GST format validation | Indian GSTIN tax fields |
+| `po_number` | Purchase Order pattern | Procurement & order references |
+
+## 2. Numeric & Masked Inputs
+
+| `type` | `datatype` | Behavior |
+| :--- | :--- | :--- |
+| `number` | `text` / `numberOnly` | Numeric input (`[NumberOnly]="true"` directive applied for strict digits) |
+| `number` | `mask` | Formatted masked number using `[mask]="field.mask"` |
+| `list_of_string` | `chips` / `chips_with_mask` | Multi-value tag/chip input (optional input masking) |
+
+## 3. Date & Time Inputs
+
+| `type` | Behavior |
+| :--- | :--- |
+| `date` | Calendar date picker with formatted date selection |
+| `daterange` | Start & end date range picker |
+| `time` | Time picker input (`HH:mm`) |
+
+## 4. Selection & Lookup Inputs
+
+| `type` | `datatype` / Options | Behavior |
+| :--- | :--- | :--- |
+| `dropdown` | `text`, `object`, `key_value`, `multi_select: true` | Custom Dyno searchable dropdown (`<app-dyno-form-select>`), optional inline `+ Add New` |
+| `typeahead` | `object`, `list_of_object`, `chips`, `text` | Live server/static search autocomplete with chip or object list support |
+| `radio` | `text`, `key_value` | Single-choice radio button group |
+| `checkbox` | Boolean (`true` / `false`) | Single toggle checkbox |
+| `list_of_checkbox` | Array of options | Multi-checkbox selection list |
+| `tree_view_selection` | `object` / hierarchical tree | Hierarchical tree selector modal/picker |
+| `dropdown_on_tree_view_selection` | `object` | Dropdown paired with hierarchical tree node selection |
+
+## 5. Rich Content, Files & Specialized Inputs
+
+| `type` | Behavior |
+| :--- | :--- |
+| `file` / `file_for_s3` | Drag-and-drop or click upload (`S3` / VDR storage), supports single & multiple files |
+| `input_with_uploadfile` | Text value paired with attached document upload |
+| `image` | Image preview & upload field |
+| `html` / `mini-html` / `html_editor` | Rich HTML WYSIWYG editors (`TinyMCE` / `@kolkov/angular-editor`) |
+| `html_view` | Read-only sanitized HTML preview |
+| `json_data` | Structured JSON editor (`jsoneditor`) |
+| `color` / `input_with_color` | Color picker / text input with color swatch |
+| `api` | Dynamic API-backed field lookup |
+| `label` | Static read-only section label or computed text |
+| `button` | Custom action trigger button inside the form |

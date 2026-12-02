@@ -1,0 +1,16 @@
+---
+title: Grid System Overview
+description: Architecture of DynoTools grids — columns, filters, pagination, exports, and row actions.
+---
+
+# Grid System Overview
+
+DynoTools ka Grid engine (`CommonGridComponent` & view wrappers) backend collections se paginated data fetch karta hai aur metadata ke basis par columns, filters, aur actions render karta hai.
+
+## Core Capabilities
+
+- **Column Resizing & Sticky Action Column:** `[resizeColumn]` directive ke saath resizable headers aur pinned right-side Actions column.
+- **Column-Level Advanced Filters:** Har column par text, dropdown, date, ya operator-based (`eq`, `neq`, `cnts`, etc.) filtering.
+- **Pagination (`<app-dyno-pagination>`):** Server-side paginated listing with configurable page size.
+- **Exports:** Permission-gated `Excel (.xlsx)` aur `CSV` export plus PDF downloads.
+- **Row Actions:** View, Edit, Delete, Bulk Update, File Preview, aur Audit History (`auditHistory` modal).

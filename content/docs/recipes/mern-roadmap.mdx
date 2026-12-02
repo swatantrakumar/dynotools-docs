@@ -1,0 +1,25 @@
+---
+title: Future MERN Upgrade Roadmap
+description: How this Next.js + Fumadocs documentation app upgrades cleanly into a full MERN (MongoDB, Express, React, Node.js) platform.
+---
+
+# Future MERN Upgrade Roadmap
+
+Ye documentation project **React + Next.js** par bana hai taaki Phase 2 me bina rewrite kiye full **MERN** capabilities add ki ja sakein.
+
+## Phase 1 (Current — Ready to Run & Dockerize)
+- Static + MDX structured docs (`content/docs/**`)
+- Built-in full-text search (`/api/search`)
+- Healthcheck endpoint (`/api/health`)
+- Production multi-stage `Dockerfile` & `docker-compose.yml`
+
+## Phase 2 (MERN Expansion Plan)
+1. **MongoDB + Node/Express Backend:**
+   - `docker-compose.yml` me `mongo:7` service uncomment karein (ya existing `node-js-server-code` backend se connect karein).
+   - Dynamic docs metadata, Field/Grid examples, user feedback, aur changelogs MongoDB collections me store karein.
+2. **Authentication & Private Internal Docs:**
+   - Role-based access add karein taaki internal LIMS/Dev recipes sirf logged-in team members dekh sakein.
+3. **Interactive DynoTools Schema Playground:**
+   - MDX ke andar custom React components add karke live JSON form/grid config preview aur copy-paste templates provide karein.
+4. **Admin Docs CMS:**
+   - Admin dashboard screen banaye jaha se team browser me hi naye Input Types ya Grid examples publish kar sake.

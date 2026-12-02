@@ -1,0 +1,16 @@
+{
+  "title": "DynoTools Docs",
+  "pages": [
+    "index",
+    "---Platform & Setup---",
+    "architecture",
+    "---Forms & Inputs---",
+    "forms-and-inputs",
+    "---Tabs & Views---",
+    "tabs-and-views",
+    "---Grids & Data Views---",
+    "grids",
+    "---Guides & Roadmap---",
+    "recipes"
+  ]
+}

@@ -1,0 +1,29 @@
+---
+title: Tabs Configuration
+description: How templateTabs organize forms, grids, permissions, and overflow menus inside BuilderComponent.
+---
+
+# Tabs Configuration (`templateTabs`)
+
+Har DynoTools menu ek ya zyada **Tabs** (`templateTabs`) hold kar sakta hai. `BuilderComponent` in tabs ko render karta hai aur user ke permissions ke hisaab se filter karta hai.
+
+## Key Tab Properties
+
+```json
+{
+  "tab_name": "weekday_master",
+  "label": "Weekday Master",
+  "grid": {
+    "grid_view": "tableView",
+    "gridColumns": []
+  },
+  "tableFields": []
+}
+```
+
+## Tab Capabilities
+
+- **Permission Filtering:** Sirf wahi tabs dikhte hain jinke liye user ke paas `view` permission ho (`PermissionService.checkPermission(tab.tab_name, 'view')`).
+- **Responsive Overflow `"More"` Menu:** Agar tabs screen width se zyada hon (`tabSliceCount`), to extra tabs automatically ek `"More"` dropdown menu me move ho jaate hain.
+- **Keyboard Navigation:** `Alt + T` shortcut se user tabs ke beech cycle kar sakta hai.
+- **Ctrl + Click Multi-Tab:** Kisi bhi tab par `Ctrl + Click` karne se wo tab naye browser tab me open hota hai.

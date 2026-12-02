@@ -1,0 +1,39 @@
+---
+title: Grid Types in DynoTools
+description: Detailed breakdown of all Grid and View types available in DynoTools and when to use each.
+---
+
+# Grid Types in DynoTools
+
+DynoTools me aap use-case ke hisaab se multiple grid types configure kar sakte hain:
+
+## 1. Table Grid (`tableView`)
+- **Component:** `GridTableViewComponent` -> `CommonGridComponent`
+- **Best for:** Masters, Invoices, Orders, Users, aur high-density transactional records.
+- **Features:** Multi-column sorting, column resize, sticky action column, inline cell editing, bulk selection, aur Excel/CSV export.
+
+## 2. Card Grid (`cardView`)
+- **Component:** `GridCardViewComponent`
+- **Best for:** Catalogs, Profiles, Status Boards, ya mobile-friendly summaries.
+- **Features:** Card layout me key fields display karta hai quick edit/export actions ke saath.
+
+## 3. Chart View (`chartView`)
+- **Component:** `ChartViewComponent`
+- **Best for:** Analytics dashboards, trend graphs, aur summary visualizations inside a tab.
+
+## 4. Inline Form View (`inlineFormView`)
+- **Component:** `InlineFormViewComponent`
+- **Best for:** Single-record settings pages, public submission forms (`PUBLIC` mode), aur embedded quick-entry screens.
+
+## 5. Chat / Thread Grid (`chatView`)
+- **Component:** `ChatViewComponent`
+- **Best for:** Comment threads, ticket timelines, aur communication logs.
+
+## 6. Map Grid (`gmapView`)
+- **Component:** `GmapViewComponent`
+- **Best for:** Geo-tagged branches, delivery routes, field visits, aur site locations (`@angular/google-maps`).
+
+## 7. Embedded & Modal Grids
+- **Tree View (`TreeViewComponent` / `tree-view-modal`):** Parent-child hierarchical records aur permission trees ke liye.
+- **Grid Selection Modal (`grid-selection-modal`):** Form ke andar lookup modal se ek ya multiple rows pick karne ke liye (`sticky` columns + `matSort`).
+- **Count Dashboard Grid (`count-dashbord`):** Module/tab record counts ko clickable summary cards me dikhane ke liye.

@@ -1,0 +1,28 @@
+services:
+  dynotools-docs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dynotools-docs:latest
+    container_name: dynotools-docs
+    ports:
+      - "4300:4300"
+    environment:
+      - NODE_ENV=production
+      - PORT=4300
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Phase 2 (Future MERN Stack): Uncomment when adding MongoDB + Express API
+  # ---------------------------------------------------------------------------
+  # mongo:
+  #   image: mongo:7
+  #   container_name: dynotools-docs-mongo
+  #   ports:
+  #     - "27017:27017"
+  #   volumes:
+  #     - docs_mongo_data:/data/db
+  #   restart: unless-stopped
+
+# volumes:
+#   docs_mongo_data:
