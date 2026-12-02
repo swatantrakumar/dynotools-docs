@@ -1,8 +1,0 @@
-{
-  "/api/health/route": "/api/health",
-  "/_not-found/page": "/_not-found",
-  "/favicon.ico/route": "/favicon.ico",
-  "/api/search/route": "/api/search",
-  "/page": "/",
-  "/docs/[[...slug]]/page": "/docs/[[...slug]]"
-}
