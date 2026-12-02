@@ -7,7 +7,7 @@ WORKDIR /app
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
 COPY package.json package-lock.json* ./
-COPY source.config.ts ./
+COPY source.config.ts next.config.mjs ./
 COPY content ./content
 RUN npm ci || npm install
 
@@ -15,7 +15,6 @@ RUN npm ci || npm install
 FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/.source ./.source
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1

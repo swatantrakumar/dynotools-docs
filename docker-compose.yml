@@ -1,9 +1,9 @@
 services:
   dynotools-docs:
+    image: swatantrakumarthakuar/dynotools-docs:latest
     build:
       context: .
-      dockerfile: Dockerfile
-    image: dynotools-docs:latest
+      dockerfile: Dockerfile    
     container_name: dynotools-docs
     ports:
       - "4300:4300"
