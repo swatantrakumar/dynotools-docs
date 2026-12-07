@@ -1,0 +1,33 @@
+---
+title: list_of_checkbox
+description: Implementation setup for multi-checkbox selection cards with search and Select All.
+---
+
+# `Type: list_of_checkbox`
+
+Multiple options ko checkbox grid card me dikhane ke liye — jab options 10 se zyada hon to search bar aur Select All/Clear buttons apne aap dikhte hain.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `applicable_labs` | Selected options ka array save hota hai |
+| **Label** | e.g. `Applicable Labs` | Card heading |
+| **Type** | `list_of_checkbox` | Multi-checkbox card render karta hai |
+| **Ddn Field** | e.g. `lab_list` | Options list bucket |
+| **Api Params** / **Call Back Field** / **Api Params Criteria** | Master options config | Options array load karta hai |
+| **Is Mandatory** / **Is Disabled** | `true` \| `false` | Validation / lock state |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `list_of_checkbox` |
+| **Field Name** | `applicable_labs` |
+| **Label** | `Applicable Labs` |
+| **Ddn Field** | `lab_list` |
+| **Api Params** | `lab_master` |
+| **Call Back Field** | `lab_list` |
+| **Api Params Criteria** | `["status;eq;A;STATIC"]` |
+| **Field Class** | `col-lg-12` |
+| **Is Mandatory** | `true` |

@@ -1,0 +1,32 @@
+---
+title: api
+description: Implementation setup for live API verification input showing Active/Inactive status icon.
+---
+
+# `Type: api`
+
+Aisi input field jahan user value daale aur system live server verification karke green check (`Active`) ya red cross + message dikhaye (jaise GST Portal status check).
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `gst_verify` | Control aur save key |
+| **Label** | e.g. `GST Verification` | Label |
+| **Placeholder** | e.g. `Enter 15-digit GSTIN` | Placeholder |
+| **Type** | `api` | Live verification status icon enable karta hai |
+| **Api** | Endpoint route (e.g. `gst/verify`) | Server verification endpoint jo call hoga |
+| **Api Call Name** | `gst_number` | Built-in GST format check ke baad server verification trigger karta hai |
+| **Is Mandatory** | `true` \| `false` | Mandatory flag |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `api` |
+| **Field Name** | `gst_verify` |
+| **Label** | `GST Verification` |
+| **Api** | `gst/verify` |
+| **Api Call Name** | `gst_number` |
+| **Field Class** | `col-lg-6` |
+| **Is Mandatory** | `true` |

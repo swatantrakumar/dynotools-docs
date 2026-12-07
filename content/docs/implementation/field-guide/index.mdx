@@ -1,0 +1,55 @@
+---
+title: Field Setup Type-Wise Guide
+description: Implementation guide for every Type — exact Builder setting values, multi-part delimiter formats, and practical setup examples.
+---
+
+# Field Setup (Type-Wise Guide for Implementation)
+
+Is guide me har **Type** ke liye bataya gaya hai ki aap Form Builder me kaun-si setting me **kya exact value** daal sakte hain taaki screen aur data bilkul sahi kaam kare.
+
+---
+
+## Multi-Part Value Formats (Important Rules)
+
+Implementation ke dauran kuch settings me values `;`, `#`, `:`, ya `+` se separate karke likhi jati hain. Har part ka matlab niche samjhaya gaya hai:
+
+### 1. Filter Rules (**Api Params Criteria** / **Onchange Api Params Criteria** / **Data Filter Criteria**)
+Har rule me **3 ya 4 parts** `;` (semicolon) se separate hote hain:
+`Part 1 ; Part 2 ; Part 3 ; Part 4`
+
+| Part | Name | Kya Likhein | Example |
+| :--- | :--- | :--- | :--- |
+| **Part 1** | Target Match Field | Jis field par filter lagana hai (nested path dot `.` se likhein) | `country._id` ya `status` |
+| **Part 2** | Operator | Comparison operator (`eq`, `neq`, `in`, `cnt`, `gte`, `lte`) | `eq` (equals) ya `cnt` (contains) |
+| **Part 3** | Value ya Form Source | Agar Part 4 `STATIC` hai to fixed value; warna current form ka **Field Name** path jahan se value uthegi | `Active` (with `STATIC`) ya `country._id` |
+| **Part 4** | Mode Flag *(Optional)* | Fixed value ke liye `STATIC` likhein; current form se dynamic value lene ke liye khali chhod dein | `STATIC` |
+
+**Examples:**
+- `"status;eq;Active;STATIC"` -> Sirf wo records laao jinka status literally `"Active"` ho.
+- `"country._id;eq;country._id"` -> Sirf wo states laao jahan `country._id` current form ke selected `country._id` ke barabar ho.
+
+---
+
+### 2. Conditional Rules (**Show If** / **Disable If** / **Mandatory If** / **Add New Button If** / **Disable Row If**)
+- **Multiple Rules:** Ek se zyada conditions `;` (semicolon) se jodein (**sabhi true** hone par hi rule pass hoga — AND logic).
+- **Single Rule Format:** **3 ya 4 parts** `#` (hash) se separate hote hain:
+  `Part 1 # Part 2 # Part 3 # Part 4`
+
+| Part | Name | Kya Likhein |
+| :--- | :--- | :--- |
+| **Part 1** | Source Field Path | Current form/row ka **Field Name** path (`order_type`, `billing.city`) — ya fixed text agar Part 4 `STATIC` ho |
+| **Part 2** | Operator | `eq`, `equal`, `neq`, `notequal`, `in`, `nin`, `gte`, `lte`, `exists`, `notexist` |
+| **Part 3** | Expected Value | Compare value (`DOMESTIC`), `in`/`nin` ke liye `:`-separated list (`APPROVED:COMPLETED`), ya doosre form field ka path agar Part 4 `dynamic` ho |
+| **Part 4** | Mode *(Optional)* | `dynamic` (Part 3 ko form field se padhega), `STATIC` (Part 1 ko literal manega), ya **Show If** me list array ke andar kisi child field ko check karne ke liye us child field ka **Field Name** |
+
+**Examples:**
+- `"order_type#eq#DOMESTIC;status#neq#CLOSED"` -> Tabhi dikhao jab `order_type` `"DOMESTIC"` ho aur `status` `"CLOSED"` na ho.
+- `"approval_status#in#APPROVED:LOCKED"` -> Jab status `APPROVED` ya `LOCKED` me se koi ho.
+- `"discount_amount#gte#max_discount#dynamic"` -> Jab `discount_amount` form ke `max_discount` field se zyada/barabar ho.
+
+---
+
+### 3. Field Copy & Next-Form Carry-Over Rules
+- **List Of Populated Fields (`:` separator):** `"source_path:target_path"` — jaise `"account.name:sample_details.mfg_by"`.
+- **Joining Multiple Source Fields (`+` separator):** `"first_name+last_name+ "` — `+` se judne wale aakhiri hisse (`" "` ya `"/"`) ko **separator** maana jata hai jo aage ke sabhi fields ko jodta hai.
+- **Move Fields To New Form (`#` separator):** `"next_form_target_field#current_form_source_path"` — jaise `"add_assignments.resource_name#employee_name"`.

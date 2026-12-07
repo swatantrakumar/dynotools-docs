@@ -1,0 +1,28 @@
+---
+title: group_of_fields
+description: Implementation setup for inline grouped sections that store nested objects.
+---
+
+# `Type: group_of_fields`
+
+Related fields ko ek visual section card ke andar group karne ke liye (jaise Billing Details, Shipping Address) — inka data ek nested object ke roop me save hota hai.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `billing_details` | Child fields `billing_details.<child_key>` ke andar save hote hain |
+| **Label** | e.g. `Billing Details` | Section header title |
+| **Type** | `group_of_fields` | Child fields ko nested group me render karta hai |
+| **List Of Fields** | Array of child field configs | Is group ke andar dikhne wale fields |
+| **Show If** | `"include_billing#eq#true"` | Condition false hone par poora section hide aur reset ho jata hai |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `group_of_fields` |
+| **Field Name** | `billing_details` |
+| **Label** | `Billing Details` |
+| **Show If** | `include_billing#eq#true` |
+| **List Of Fields** | 1. `billing_city` (`text`, **Is Mandatory**: `true`, **Field Class**: `col-lg-6`)<br/>2. `billing_pincode` (`number`, `numberOnly`, **Min Length**: `6`, **Max Length**: `6`) |

@@ -1,0 +1,56 @@
+---
+title: checkbox
+description: Single boolean toggle checkbox with populatefields and conditional triggers — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "checkbox"`
+
+Single boolean toggle checkbox (`FormFieldComponent` -> `@case ('checkbox')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"same_as_billing"` / `"is_active"` | `FormGroup` boolean control key |
+| `label` | `String` | `"Same as Billing Address"` | Checkbox label |
+| `type` | `String` | `"checkbox"` | Single boolean checkbox render karta hai |
+| `is_mandatory` | `Boolean` | `true` \| `false` | `true` hone par `Validators.requiredTrue` attach hota hai (user ko tick karna zaroori hai) |
+| `is_disabled` | `Boolean` | `true` \| `false` | Disabled state |
+| `onchange_function` | `Boolean` | `true` \| `false` | Toggle par calculation / auto-populate run karne ke liye |
+| `onchange_function_param` | `String` | e.g. `"populate_fields"`, `"populate_fields_for_report"`, `"manufactured_as_customer"`, `"supplied_as_customer"` | Built-in `FORM_POPULATE_MAPPINGS` / `MULTIFORM_POPULATE_FALLBACKS` key |
+| `listOfPopulatedFields` | `[String]` | `["account.name:sample_details.mfg_by"]` | `:`-separated `source_path:target_path` override list for `MULTIFORM_POPULATE_FALLBACKS` |
+
+## 2. Multi-Part Key Format (`listOfPopulatedFields`)
+
+Example: `["first_name+last_name+ :billing_contact_person", "account.name:billing_company"]`
+- **Outer `:` split:** `part[0]` = `from` (source path), `part[1]` = `to` (target dot-path).
+- **Optional `+` inside `from`:** Last `+` token (`" "` ya `"/"`) separator hota hai jo pehle ke saare dot-paths ko join karta hai (`CommonFunctionService.mergeMultiFieldsValues()`).
+- Jab checkbox `true` hota hai to target fields fill hote hain; `false` karne par target fields `""` clear ho jate hain (`populatefields()`).
+
+## 3. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90018",
+  "field_name": "same_as_customer",
+  "label": "Manufactured as Customer",
+  "type": "checkbox",
+  "field_class": "col-lg-6",
+  "is_mandatory": false,
+  "is_disabled": false,
+  "onchange_function": true,
+  "onchange_function_param": "manufactured_as_customer",
+  "listOfPopulatedFields": [
+    "account.name:sample_details.mfg_by"
+  ]
+}
+```
+
+## 4. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):**
+   - `createFormControl(forControl, element, false, "checkbox")` default `false` value aur `is_mandatory` hone par `Validators.requiredTrue` set karta hai.
+2. **UI Toggle (`FormFieldComponent` -> `FormComponent.inputOnChangeFunc(actionParent, field)`):**
+   - `!isStepper` mode me `(change)` par `inputOnChangeFunc` run hota hai -> `FORM_POPULATE_MAPPINGS` / `MULTIFORM_POPULATE_FALLBACKS` check karke `commonFunctionService.populatefields()` chalata hai aur `updateDataOnFormField()` se target fields update karta hai, phir `checkFormFieldIfCondition()`.
+3. **Edit / Save:** Boolean `true` / `false` patch aur save hota hai.

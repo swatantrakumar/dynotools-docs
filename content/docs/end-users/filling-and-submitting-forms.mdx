@@ -1,0 +1,36 @@
+---
+title: Filling & Submitting Forms
+description: Step-by-step guide for end users on filling dynamic form fields, dropdowns, typeahead, repeating lists, steppers, and action buttons.
+---
+
+# Forms Bharna aur Submit Karna
+
+DynoTools forms aapki company ke workflow ke hisaab se automatically fields aur validations dikhate hain.
+
+## 1. Required Fields aur Validations
+
+- Jin fields ke label par laal **`*`** bana ho wo **mandatory** hain — bina unhe bhare record save nahi hoga.
+- Kuch fields dusre selections ke hisaab se automatically **show/hide** ya **lock (disabled)** ho jate hain (jaise *Order Type* change karne par extra fields dikhna).
+- **GST / Email / PO Number / Date:** Galat format dalne par field ke niche lal error message dikhta hai; sahi format dalte hi error hat jata hai.
+
+## 2. Smart Selection Fields
+
+- **Searchable Dropdown:** Options zyada hone par dropdown ke upar **Search** box milta hai. `-- Clear --` se selection reset kar sakte hain.
+- **`+ Add New` Option:** Agar dropdown ya typeahead list me aapka master record (jaise naya Customer ya Item) nahi hai, to **`+ Add New`** select karke wahin naya modal khol kar record add kar sakte hain — bina current form ka data khoye.
+- **Typeahead (Live Search):** Type karte hi matching suggestions aati hain. Chips mode me multiple items tag ki tarah add hote hain (`×` se remove kar sakte hain).
+- **Tree View:** Hierarchical categories (Department/Folder/Parameter Tree) select karne ke liye `"Tree View"` link par click karein.
+
+## 3. Repeating Line Items (`Entry` / `Entries` Tabs)
+
+Jab ek order ya sample me multiple items jodne hon:
+
+1. **Entry** tab me ek item ki details bharein aur **Add** button dabayein.
+2. Added items **Entries** tab / niche table me count ke saath dikhte hain.
+3. Kisi row ko edit karne ke liye **Edit** icon (ya row par double-click) karein — button **Update** mode me aa jayega.
+4. Agar **Stepper** (multi-step wizard) form hai to **Next** / **Back** se steps complete karke final step par **Save / Submit** karein.
+
+## 4. Form Action Buttons
+
+- **Save / Update:** Record save karta hai aur toast notification dikhata hai (`Update & Next` save ke baad agle linked form par le jata hai).
+- **Reset:** Unsaved changes clear karke form reload karta hai.
+- **Preview / Download Report:** Record save hone ya ready hone par formatted report preview/PDF download karta hai.

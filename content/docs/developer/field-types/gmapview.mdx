@@ -1,0 +1,38 @@
+---
+title: gmapview
+description: Embedded/fullscreen Google Maps location viewer and picker — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "gmapview"`
+
+Google Maps location field (`FormComponent` -> `form.component.html` `@case ('gmapview')` + `FormGmapHelper`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Field ID |
+| `field_name` | `String` | `"location"` | `FormGroup` & payload key |
+| `label` | `String` | `"Location Map"` | Label |
+| `placeholder` | `String` | `"Search address"` | Search box placeholder |
+| `type` | `String` | `"gmapview"` | `FormGmapHelper` map view + address search render karta hai |
+| `datatype` | `String` | `""` \| `"object"` | Same as `gmap`: `object` saves `{ latitude, longitude, address, date, time }`, else flat `latitude`, `longitude`, `field_name: address` |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90042",
+  "field_name": "visit_location",
+  "label": "Visit Location",
+  "placeholder": "Search location",
+  "type": "gmapview",
+  "datatype": "object",
+  "field_class": "col-lg-12",
+  "is_mandatory": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+- `FormComponent` me `gmap` aur `gmapview` dono same `FormGmapHelper` (`searchPlaces`, `getAddress`, `openFullScreenMap`, `handleMapResponse`), `FormControlService` edit hydration, aur `FormValueService` save serialization branch share karte hain.

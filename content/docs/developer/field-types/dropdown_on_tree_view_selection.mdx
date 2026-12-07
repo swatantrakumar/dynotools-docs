@@ -1,0 +1,47 @@
+---
+title: dropdown_on_tree_view_selection
+description: Static dropdown combined with Tree View modal picker — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "dropdown_on_tree_view_selection"`
+
+`staticData[field.ddn_field]` backed object dropdown + `"Tree View"` modal button (`FormFieldComponent` -> `@case ('dropdown_on_tree_view_selection')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"parent_folder"` | `FormGroup` control key |
+| `label` | `String` | `"Parent Folder"` | Floating label |
+| `type` | `String` | `"dropdown_on_tree_view_selection"` | Static dropdown + `"Tree View"` link |
+| `datatype` | `String` | `"object"` | Required for template rendering |
+| `ddn_field` | `String` | Static data key (e.g. `"folder_list"`) | `host.staticData[field.ddn_field]` options source |
+| `api_params` / `call_back_field` / `api_params_criteria` | `String / [String]` | Static & tree data query config | Initial dropdown options & tree data fetch |
+| `treeViewKeys` | `[String]` | `["name", "children"]` | Tree hierarchy keys |
+| `is_mandatory` / `is_disabled` | `Boolean` | `true` \| `false` | Validation / disable state |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90021",
+  "field_name": "parent_department",
+  "label": "Parent Department",
+  "type": "dropdown_on_tree_view_selection",
+  "datatype": "object",
+  "ddn_field": "department_list",
+  "api_params": "department_master",
+  "call_back_field": "department_list",
+  "treeViewKeys": ["name", "children"],
+  "field_class": "col-lg-6",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **UI Actions:**
+   - `"Tree View"` click -> `host.openTreeView(actionParent, field)` -> `treeViewResponce(event)`.
+   - Dropdown `(selectionChange)` -> `host.setValue(actionParent, field, false)` (`actionParent` pass hota hai taaki group/stepper context me bhi sahi kaam kare).

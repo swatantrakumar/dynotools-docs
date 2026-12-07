@@ -1,0 +1,48 @@
+---
+title: step_progress_bar
+description: Visual status progress stepper with refresh API trigger — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "step_progress_bar"`
+
+Visual workflow status bar (`FormComponent` -> `form.component.html` `@case ('step_progress_bar')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Section ID |
+| `field_name` | `String` | `"workflow_status"` | Field identifier |
+| `label` | `String` | `"Order Progress"` | Header title |
+| `type` | `String` | `"step_progress_bar"` | Step progress bar + Refresh (`autorenew`) button render karta hai |
+| `ddn_field` | `String` | Static data array key (e.g. `"progress_steps"`) | `staticData[ddn_field]` array of step objects `{ label/name, status }` |
+| `api_params` / `call_back_field` / `api_params_criteria` | `String / [String]` | Refresh API config | Refresh button click par live steps status fetch karne ke liye |
+
+### Expected Step `status` Values in `staticData[ddn_field]`
+- `"complete"` -> CSS `.completed`
+- `"progress"` -> CSS `.active`
+- `"hold"` -> CSS `.hold`
+- `"cancel"` -> CSS `.cancel`
+- Any other / `"pending"` -> Default pending state
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90043",
+  "field_name": "sample_progress",
+  "label": "Sample Progress",
+  "type": "step_progress_bar",
+  "ddn_field": "sample_progress_steps",
+  "api_params": "QTMP:SAMPLE_PROGRESS",
+  "call_back_field": "sample_progress_steps",
+  "api_params_criteria": ["_id;eq;_id"],
+  "field_class": "col-lg-12"
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Load:** `ApiCallService.commanApiPayload()` initial `staticData[ddn_field]` fetch karta hai.
+2. **Refresh Button (`(click)="refreshApiCall(tableField, false)"`):**
+   - `refreshApiCall()` `apiCallService.commanApiPayload([], [field], [], this.getFormValue(true))` banata hai aur `callStaticData(payloads)` se latest steps status reload karta hai.

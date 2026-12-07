@@ -1,0 +1,36 @@
+---
+title: radio
+description: Implementation setup for radio button option groups supporting object lists and key-value maps.
+---
+
+# `Type: radio`
+
+Kam options (2–5 choices) me single selection dikhane ke liye radio button group.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `billing_mode`, `priority` | Selected value save key |
+| **Label** | e.g. `Billing Mode` | Group heading |
+| **Type** | `radio` | Radio button list render karta hai |
+| **Datatype** | `key_value` \| `object` \| `""` | - `key_value`: Key-label map me se selected key save hoti hai<br/>- `object` / empty: Options array se selected item save hota hai |
+| **Ddn Field** | e.g. `billing_mode_map` | Options bucket key |
+| **Api Params** / **Call Back Field** / **Api Params Criteria** | Options load config | Form load par options load karne ke liye |
+| **Onchange Function** / **Onchange Function Param** | Formula preset | Option change karte hi calculation / copy rule run hota hai |
+| **Onchange Api Params** / **Onchange Call Back Field** / **Onchange Api Params Criteria** | Dependent config | Option change par dependent dropdown refresh karne ke liye |
+| **Is Mandatory** / **Is Disabled** | `true` \| `false` | Validation / lock flags |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `radio` |
+| **Datatype** | `key_value` |
+| **Field Name** | `billing_mode` |
+| **Label** | `Billing Mode` |
+| **Ddn Field** | `billing_mode_map` |
+| **Api Params** | `QTMP:BILLING_MODES` |
+| **Call Back Field** | `billing_mode_map` |
+| **Field Class** | `col-lg-6` |
+| **Is Mandatory** | `true` |

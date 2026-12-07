@@ -1,0 +1,31 @@
+---
+title: tree_view
+description: Implementation setup for full hierarchical permission or node tree modal picker.
+---
+
+# `Type: tree_view`
+
+Full tree selection (jaise Role Permissions ya Multi-level Resource Tree) ke liye popup tree selector.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `app_permissions` | Selected tree structure save key |
+| **Label** | e.g. `Application Permissions` | Section heading |
+| **Type** | `tree_view` | Tree picker modal trigger button render karta hai |
+| **Api Params** / **Call Back Field** / **Api Params Criteria** | Tree API config | Hierarchical tree nodes fetch karta hai |
+| **Tree View Keys** | `["name", "children"]` | Node display aur children keys |
+| **Is Mandatory** / **Is Disabled** | `true` \| `false` | Validation / lock state |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `tree_view` |
+| **Field Name** | `app_permissions` |
+| **Label** | `Application Permissions` |
+| **Api Params** | `app_resource_tree` |
+| **Call Back Field** | `resource_tree` |
+| **Tree View Keys** | `["name", "children"]` |
+| **Field Class** | `col-lg-12` |

@@ -1,0 +1,49 @@
+---
+title: tree_view
+description: Root-level hierarchical permission/node tree modal selector — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "tree_view"`
+
+Root-level hierarchical tree / permission modal selector (`FormComponent` -> `@case ('tree_view')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"permissions"` / `"role_tree"` | `FormGroup` control key |
+| `label` | `String` | `"Module Permissions"` | Header label |
+| `type` | `String` | `"tree_view"` | `FormComponent` root `@case ('tree_view')` render karta hai |
+| `api_params` / `call_back_field` / `api_params_criteria` | `String / [String]` | Tree data fetch config | Tree hierarchy load karta hai |
+| `treeViewKeys` | `[String]` | `["name", "children", "actions"]` | `TreeComponentService.buildFileTree(responce, 0, keys)` ke hierarchy keys |
+| `fields` | `[Map<mapOfString>]` | `[{ "key": "module", "value": "name" }]` | `TreeComponentService.convertParentNodeToChildNodeList()` ke node flattening mappings |
+| `tree_view_object` | `FormFieldsSchema` | Nested secondary field definition | Optional paired field control jo `FormCreationService` aur `FormValueService` me sync hota hai |
+| `is_mandatory` / `is_disabled` | `Boolean` | `true` \| `false` | Required / disabled flags |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90022",
+  "field_name": "app_permissions",
+  "label": "Application Permissions",
+  "type": "tree_view",
+  "api_params": "app_resource_tree",
+  "call_back_field": "resource_tree",
+  "treeViewKeys": ["name", "children"],
+  "fields": [],
+  "field_class": "col-lg-12",
+  "is_mandatory": false,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Modal Open (`FormComponent.setValue`):**
+   - `Select` click -> `setValue('', tableField, false)` -> `modalService.open('tree-view', { field, selectedData, object })`.
+2. **Modal Response (`FormComponent.treeViewComponentResponce`):**
+   - `templateForm.controls[fieldName].setValue(responce)` aur `treeComponentService.updateTreeViewData(responce, curTreeViewField, treeViewData)` run hota hai -> `treeViewData[fieldName]` update hota hai + `markUiForCheck()`.
+3. **Edit Hydration (`FormControlService.updateFormValue`):**
+   - `case "tree_view"`: saved tree value control par set karta hai aur `updateTreeViewData()` se display list rebuild karta hai.

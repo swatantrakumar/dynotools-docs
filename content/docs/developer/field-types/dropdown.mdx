@@ -1,0 +1,86 @@
+---
+title: dropdown
+description: Searchable single/multi-select dropdown with cascading APIs, auto-fill payloads, and + Add New modal — backend keys, multi-part formats, JSON example, and method lifecycle.
+---
+
+# `type: "dropdown"`
+
+Custom searchable dropdown (`FormFieldComponent` -> `@case ('dropdown')` -> `<app-dyno-form-select>`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"country"` / `"branch"` / `"category"` | `FormGroup` control key |
+| `label` | `String` | `"Country"` | Floating label |
+| `type` | `String` | `"dropdown"` | `<app-dyno-form-select>` render karta hai |
+| `ddn_field` | `String` | Static data map key (e.g. `"country_list"`) | `host.staticData[field.ddn_field]` se options list / key-value map read karta hai |
+| `datatype` | `String` | `"text"` \| `"object"` \| `"key_value"` | - `"text"`: primitive string values<br/>- `"object"`: `{ _id, name, ... }` object (`compareWith` by `_id`)<br/>- `"key_value"`: `{ key: "Label" }` map (`multiSelect` disabled rehta hai) |
+| `multi_select` | `Boolean` | `true` \| `false` | Root mode me (`datatype !== 'key_value'`) multi-checkbox dropdown enable karta hai |
+| `api_params` | `String` | Collection name ya `"QTMP:..."` | Form load par static data fetch karne ke liye (`commanApiPayload`) |
+| `call_back_field` | `String` | Same as `ddn_field` (e.g. `"country_list"`) | API response ko `staticData[key3]` me store karne ka target key |
+| `api_params_criteria` | `[String]` | `["status;eq;Active;STATIC"]` | Initial fetch query criteria (`;`-separated) |
+| `data_template` | `String` | Template key string | Optional response projection template |
+| `onchange_api` | `Boolean` | `true` \| `false` | Dependent API flag |
+| `onchange_api_params` | `String` | Collection / `"QTMP:..."` / `"CLTFN:..."` | Selection change par child dropdowns ya `FORM_GROUP`/`COMPLETE_OBJECT` fetch |
+| `onchange_call_back_field` | `String` | Child `ddn_field` ya `"FORM_GROUP"` | Dependent response target key |
+| `onchange_api_params_criteria` | `[String]` | `["country._id;eq;country._id"]` | Selection value ke base par filter criteria |
+| `onchange_data_template` | `String` | Template key | Dependent call template |
+| `formValueAsObjectForQtmp` | `Boolean` | `true` \| `false` | `QTMP` call me `getFormValue(false)` vs `getFormValue(true)` bhejne ka toggle |
+| `do_not_auto_trigger_on_edit` | `Boolean` | `true` \| `false` | Edit modal load par `getOnchangePayload()` auto-trigger skip karta hai |
+| `resetFormAfterQtmp` | `Boolean` | `true` \| `false` | `COMPLETE_OBJECT` response aane par pehle `resetForm()` chalata hai |
+| `add_new_enabled` | `Boolean` | `true` \| `false` | Dropdown me `+ Add New` option show karta hai |
+| `add_new_form` | `Reference` | `{ "_id": "...", "name": "..." }` | `+ Add New` click par khulne wala linked form |
+| `add_new_target_field` | `String` | `"name"` | Target field jisme newly created value wapas pass hoti hai |
+| `onchange_function` / `onchange_function_param` | `Boolean / String` | e.g. `"autopopulateFields"` | Client-side formula / populate trigger |
+
+## 2. Multi-Part Key Format (`api_params_criteria` / `onchange_api_params_criteria`)
+
+Example: `"country._id;eq;country._id"` vs `"status;eq;Active;STATIC"`
+`ApiCallService.getCriteriaList()` har string ko `;` par split karta hai:
+- **Part 0 (`fName`):** Backend DB field path (`"country._id"` ya `"status"`).
+- **Part 1 (`operator`):** Query operator (`"eq"`, `"neq"`, `"in"`, `"cnt"`).
+- **Part 2 (`fValue`):** Agar Part 3 `"STATIC"` hai to literal value (`"Active"`); warna current form object me `getObjectValue(part2, object)` se value nikalta hai (`object.country._id`).
+- **Part 3 (optional):** `"STATIC"` literal flag (absent hone par dynamic lookup).
+
+## 3. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90015",
+  "field_name": "country",
+  "label": "Country",
+  "type": "dropdown",
+  "datatype": "object",
+  "ddn_field": "country_list",
+  "multi_select": false,
+  "api_params": "country_master",
+  "call_back_field": "country_list",
+  "api_params_criteria": ["status;eq;A;STATIC"],
+  "onchange_api": true,
+  "onchange_api_params": "state_master",
+  "onchange_call_back_field": "state_list",
+  "onchange_api_params_criteria": ["country._id;eq;country._id"],
+  "add_new_enabled": true,
+  "add_new_form": {
+    "_id": "65f1a2b3c4d5e6f7a8b99901",
+    "name": "country_form"
+  },
+  "field_class": "col-lg-4",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 4. Methods Called & Internal Execution
+
+1. **Form Load Static Data (`FormComponent.setForm` -> `ApiCallService.commanApiPayload` -> `setStaticData`):**
+   - `api_params` & `call_back_field` se initial payload banta hai -> `staticData[ddn_field]` populate hota hai.
+2. **UI Selection (`FormFieldComponent` -> `FormComponent.setValue(dropdownParentArg, field, false)`):**
+   - `resolveFieldTarget()` root ya parent group control nikalta hai.
+   - Agar selected value `'add_new'` (ya `multi_select` array me `'add_new'` ya `object.value === 'add_new'`) ho: `storeFormDetails(parentfield, field)` linked `add_new_form` modal kholta hai aur control clear kar deta hai.
+   - `onchange_api_params && onchange_call_back_field` hone par `changeDropdown()` `checkQtmpApi()` ke saath `callStaticData()` run karta hai.
+   - Agar selected object ke andar `COMPLETE_OBJECT`, `FORM_FIELDS`, ya `STATIC_FIELDS` keys hon, to `setValue()` automatically `updateDataOnFormField(objectValue)` se matching form fields auto-fill karta hai (aur `COMPLETE_OBJECT` par `getStaticDataWithDependentData()` chalata hai).
+   - End me `checkFormFieldIfCondition()` + `markUiForCheck()` execute hota hai.
+3. **Edit / Save:** `FormControlService` selected string/object/array directly control par set karta hai; `FormValueService` wahi value save payload me rakhta hai.

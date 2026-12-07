@@ -1,0 +1,55 @@
+---
+title: Dropdown & Typeahead Setup
+description: How to configure static dropdowns, cascading filter rules, live search typeahead, auto-fill responses, and Add New flows.
+---
+
+# Dropdown, Typeahead & Auto-Fill Setup
+
+Selection fields (`dropdown`, `typeahead`, `tree_view_selection`, `radio`, `list_of_checkbox`) me options, cascading filters, aur **Add New** flows configure karne ke liye niche diye gaye Builder settings use karein.
+
+## 1. `dropdown` Configure Karna
+
+| Builder Setting | Expected Value & Behavior |
+| :--- | :--- |
+| **Ddn Field** | Unique bucket name (e.g. `country_list`) jahan se dropdown options load hongi |
+| **Datatype** | `text` (plain values), `object` (full record with ID & name), ya `key_value` (key-label map) |
+| **Multi Select** | `true` set karne par checkbox multi-select enable hota hai (`key_value` **Datatype** me off rehta hai) |
+| **Add New Enabled** | `true` set karne par list me `+ Add New` option dikhta hai jo **Add New Form** open karta hai |
+| **Api Params** / **Call Back Field** / **Api Params Criteria** / **Data Template** | Initial list load karne ka source aur `;`-separated filter rules (usually **Call Back Field** = **Ddn Field**) |
+
+> Options 6 se zyada hone par dropdown me search box automatically dikhne lagta hai.
+
+---
+
+## 2. `typeahead` Configure Karna
+
+Large datasets (Customers, Items, Locations) ke liye live server search use karein:
+
+- **Api Params** & **Api Params Criteria**: Typing ke 250ms baad server search call hoti hai.
+  - **Api Params Criteria Example:** `["name;cnt;customer"]` -> `Part 1`: search field (`name`), `Part 2`: operator (`cnt` = contains), `Part 3`: current **Field Name** (`customer`).
+- **Datatype Options**:
+  - `object`: Single record selection; **Onchange Get Next Form** enable karne par select/edit par linked form load hota hai (**Find Child Form** aur **Move Fields To New Form** ke saath).
+  - `list_of_object`: Multiple records `+` button se list me jode jate hain (**Item List Hover**, **Draggable**, **Hide Delete In List**).
+  - `chips`: Selected items inline draggable chips ke roop me dikhte hain.
+  - `text`: Suggestion list se select karna zaroori hota hai (free typing par invalid error show hota hai jab tak suggestion select na ho).
+- **Add New Enabled** + **Add New Form** + **Add New Target Field**: Type kiye gaye text ke saath naya master record modal me khol kar save kar sakte hain.
+
+---
+
+## 3. Dependent Cascading & Auto-Fill Rules
+
+Ek field change hone par dusre fields ya dropdowns update karne ke 3 main tareeke hain:
+
+### A. Dependent Dropdown / Static Data Refresh
+Parent field par ye 3 settings bhar dein:
+- **Onchange Api Params**: Child list laane wala data source / query template
+- **Onchange Call Back Field**: Child dropdown ka **Ddn Field**
+- **Onchange Api Params Criteria**: `;`-separated rules — e.g. `["country._id;eq;country._id"]` (parent field se ID utha kar child list filter karega)
+
+### B. Selected Object se Multiple Fields Auto-Fill
+Agar server response me auto-fill wrapper keys aayein (`COMPLETE_OBJECT`, `FORM_FIELDS`, ya `STATIC_FIELDS`), to matching **Field Name** wale sabhi form fields automatically fill ho jate hain (aur dependent dropdowns bhi reload ho jate hain).
+
+### C. Tree View Selection
+- **`tree_view_selection`** / **`dropdown_on_tree_view_selection`**: Inline `"Tree View"` link dikhata hai jispe click karke hierarchical tree modal open hota hai (**Tree View Keys** jaise `["name", "children"]` configure karein).
+
+> Har multi-part string (`;`, `#`, `:`, `+`) ki detailed step-by-step examples dekhne ke liye [Field Setup (Type-Wise)](/docs/implementation/field-guide) dekhein.

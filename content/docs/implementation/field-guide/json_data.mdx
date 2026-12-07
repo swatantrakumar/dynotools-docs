@@ -1,0 +1,26 @@
+---
+title: json_data
+description: Implementation setup for hidden data carrier fields used in auto-fill and system payloads.
+---
+
+# `Type: json_data`
+
+Screen par kuch dikhaye bina form ke andar hidden data values carry karne aur save payload me wapas bhejne ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `extra_metadata` | Hidden payload field key |
+| **Label** | e.g. `Extra Metadata` | Reference title (screen par hidden rehta hai) |
+| **Type** | `json_data` | UI par invisible placeholder rakhta hai par value preserve aur save karta hai |
+| **Default Value** | Optional default value | Starting value |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `json_data` |
+| **Field Name** | `extra_metadata` |
+| **Label** | `Extra Metadata` |
+| **Field Class** | `d-none` |

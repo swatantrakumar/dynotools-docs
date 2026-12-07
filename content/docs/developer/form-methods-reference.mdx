@@ -1,0 +1,104 @@
+---
+title: Form Methods Deep Dive
+description: Detailed step-by-step execution flow of every event handler method inside FormComponent.
+---
+
+# Form Methods Deep Dive (`FormComponent`)
+
+Ye reference explain karta hai ki `form.component.ts` ke andar har event handler method step-by-step kya kaam karta hai.
+
+---
+
+## 1. `setValue(parentfield, field, add, event?)`
+
+Ye form engine ka central handler hai jo `dropdown`, `typeahead`, `list_of_string`, `list_of_fields`, `grid_selection`, `tree_view`, aur `gst_number` events ko process karta hai:
+
+1. **Snapshot capture**: `templateForm.getRawValue()`, `getFormValue(false)`, aur `getFormValue(true)` nikal kar `curFormField` aur `curParentFormField` store karta hai.
+2. **Field-Type Specific Handling (`switch (field.type)`)**:
+   - **`list_of_string`**:
+     - `add === true`: Whitespace trim karke `checkDataAlreadyAddedInListOrNot()` se duplicate check karta hai. Duplicate ho to red toast notification deta hai; warna `updateCustomizedValue()` se `custmizedFormValue` array me add/update karke input empty aur add button disable (`_add_button = true`) karta hai.
+     - `add === false`: Typing par input length > 0 ho to add button enable (`_add_button = false`), warna disable karke edit index map clear karta hai.
+   - **`typeahead`**:
+     - `add === true` (Chips select / `+` click): Duplicate check ke baad item `custmizedFormValue` array me push karke input clear karta hai.
+     - `add === false` (Option select):
+       - Value `"add_new"` ho to control empty karke `storeFormDetails(parentfield, field)` se sub-form modal open karta hai.
+       - Root par `datatype === 'object'` aur `onchange_get_next_form` set ho to `onchangeNextForm = true` aur `multipleFormService.getDataForNextForm(reqParams, reqCriteria)` call karta hai (`_id;eq;<val._id>;STATIC`).
+       - Otherwise add button enable karta hai (`_add_button = false`).
+     - `datatype === 'text'`: `typeaheadTextControl.setErrors(null)` clear karta hai.
+   - **`dropdown`**:
+     - Selected value check karta hai (object ke liye `.value`, multi-select ke liye array iterate). `"add_new"` hone par `storeFormDetails(parentfield, field)` chalata hai aur control empty karta hai.
+   - **`list_of_fields`**:
+     - `checkDublicateOnForm()` check karta hai.
+     - Update mode (`listOfFieldsUpdateIndex != -1`): Existing row me fields, nested `custmizedFormValue`, uploaded files (`modifyUploadFiles`), aur `list_of_checkbox` values merge karke `modifyCustmizedFormValue` update karta hai aur `refreshListofField(field, false)` chalata hai.
+     - Add mode: `key_value` object ya array me nayi entry add karke `refreshListofField(field, true)` chalata hai aur `do_not_refresh_on_add` ko chhod kar baaki controls reset karta hai.
+   - **`grid_selection` / `grid_selection_vertical`**:
+     - `setIsGridSelectionOpenOrNot(false)` call karke `getGridSelectedData()` nikalta hai aur `'grid-selection-modal'` open karta hai.
+   - **`tree_view`**:
+     - Current selection payload ke saath `'tree-view'` modal open karta hai.
+3. **Common Post-Switch Hooks** (har `setValue` ke end me execute hote hain):
+   - **`onchange_api_params` & `onchange_call_back_field`**: `changeDropdown(field, formValue, field.onchange_data_template)` run karta hai.
+   - **`onchange_function_param`**: `'autopopulateFields'` hone par `limsCalculationsService.autopopulateFields(this.templateForm)`, warna fallback `inputOnChangeFunc('', field)` chalata hai.
+   - **Auto-Fill Object Keys**: Agar selected object me `COMPLETE_OBJECT`, `FORM_FIELDS`, ya `STATIC_FIELDS` keys maujood hon, to unhe extract karke `updateDataOnFormField()` (aur `COMPLETE_OBJECT` ke case me `selectedRow` + `getStaticDataWithDependentData()`) chalata hai.
+   - **Cleanup & Rules**: `typeahead` hone par `clearTypeaheadData()`, `this.term = {}`, aur end me `this.checkFormFieldIfCondition()`.
+
+---
+
+## 2. `inputOnChangeFunc(parent, field)`
+
+`date`, `number`, `radio`, `checkbox`, aur `setValue` fallback se call hota hai:
+
+1. Parent field name attach karta hai (`field['parent'] = parent.field_name`).
+2. `checkbox` ya `date` ke liye `onchange_api_params` & `onchange_call_back_field` set hone par `changeDropdown(field, formValue, field.data_template)` chalata hai.
+3. `field.onchange_function` aur `field.onchange_function_param` ke base par calculation ya field mapping run karta hai:
+   - **Financial & LIMS Calculations**: `calculate_quote_amount*`, `calculate_quotation_with_subsequent`, `calculate_automotive_quotation`, `calculate_po_row_item`, `calculate_manual_row_item`, `update_invoice_total_on_custom_field`, `credit_note_invoice_calculation`, `calculate_lims_invoice*`, `samplingAmountAddition`, `getTaWithCalculation`, `calculation_travel_claim_sheet`, `buggetForcastCalc`, `calculate_next_calibration_due_date`, `get_percent`, `CALCULATE_TOTAL_AMOUNT`, `calculate_balance_amount_engagement_letter`.
+   - **Date & Travel Helpers**: `getDateInStringFunction`, `funModeTravelChange`.
+   - **Auto-Population Mappings**: `populate_fields*`, `populate_fields_for_report*`, `job_card_series`, `manufactured_as_customer*`, `supplied_as_customer*` -> `commonFunctionService.populatefields()` + `updateDataOnFormField()`.
+   - **`checkSampleQuantity`**: Criteria parse karke sample quantities ko add aur `checkIfService.checkIfCondition()` se verify karta hai; invalid hone par `{ notValid: true }` error aur toast alert dikhata hai.
+4. End me `this.checkFormFieldIfCondition()` call karta hai.
+
+---
+
+## 3. `updateData(...)` & `scheduleTypeaheadFetch(...)`
+
+`typeahead` search typing par execute hota hai:
+
+1. Navigation keys (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`, `Tab`) ko ignore karta hai.
+2. Typed value ko `lastTypeaheadTypeValue` me store karke `addNewRecord` flag update karta hai.
+3. `datatype == 'text'` par valid selection hone tak `{ validDataText: true }` error lagata hai (khali + mandatory hone par `{ required: true }`).
+4. Add button disable karke **250ms debounce** ke saath `callTypeaheadData()` -> `apiService.GetTypeaheadData(payload)` call karta hai.
+
+---
+
+## 4. `changeDropdown(field, object, data_template)`
+
+- Agar `onchange_api_params` me `"CLTFN"` ho to `limsCalculationsService.calculateAdditionalCost()` chalakar fields update karta hai.
+- Warna `apiCallService.checkQtmpApi(...)` + `getPaylodWithCriteria(...)` se payload bana kar `this.callStaticData(payloads)` se backend se dependent dropdown/static data fetch karta hai.
+
+---
+
+## 5. `checkFormFieldIfCondition()`
+
+`buttonIfList`, `disableIfFieldList`, `mendetoryIfFieldList`, aur `showIfFieldList` rules ko live evaluate karta hai:
+
+- **Buttons**: `tableFields[fieldIndex]['showButton']` update karta hai.
+- **Disable / Mandatory**: `isDisable()` aur `isMendetory()` chalata hai.
+- **Show / Hide**: `hiddenFieldsMap[id]` toggle karta hai; field hide hone par uski value aur nested `custmizedFormValue` clear karke validators temporarily remove karta hai, aur show hone par `formCreationService.validator(element)` wapas restore karta hai.
+
+---
+
+## 6. Supporting Form Action Methods
+
+| Method | Execution Summary |
+| :--- | :--- |
+| **`colorchange(tableField, colorval)`** | 7-char hex code check karke `input_with_color` form control update ya clear karta hai. |
+| **`editListOfString(parentfield, field, index)`** | Existing list string ko input control me wapas load karta hai aur update mode index set karta hai. |
+| **`updateAddNewField(parent, child)`** | Typeahead edit click par `onchange_get_next_form` hone par `getDataForNextForm()`, warna `storeFormDetails()` + `updateAddNew = true` chalata hai. |
+| **`openTreeView(parent, field)`** | `treeViewData` reset karke static API data fetch karta hai aur `'tree-view-modal'` kholta hai. |
+| **`uploadModal(parent, field, parentIndex, curIndex)`** | S3 bucket/key config aur existing file list ke saath `'file-upload-modal'` open karta hai. |
+| **`openModal(id, index, parent, child, data, alertType)`** | Filtered/paginated array me `getCorrectIndex()` nikal kar delete confirmation modal dikhata hai. |
+| **`toggleAll` / `toggle`** | `gridSelectionService` se `tabular_data_selector` ke left selected array aur right checkboxes sync karta hai. |
+| **`onListFieldPrimaryAction` / `editListOfFiedls` / `refreshListofField`** | `list_of_fields` tab ko `'entry'` par switch karta hai, row data patch karke update mode chalata hai, ya controls aur indices reset karta hai. |
+| **`drop` / `typeaheadDragDrop`** | Angular CDK `moveItemInArray` / `transferArrayItem` se `custmizedFormValue` aur `modifyCustmizedFormValue` reorder karta hai. |
+| **`gmapSearchPlaces` / `fullScreenMap`** | `google.maps.places.Autocomplete` attach karke `place_changed` par address/lat/lng save karta hai; suffix click par `'fullScreenMap'` kholta hai. |
+| **`partialDataSave` / `take_action_on_click`** | Field buttons ya footer buttons par `save`, `update`, `updateandnext`, `send_email`, `preview`, `download_report`, `download_pdf`, `reset`, `previous`, `cancel`, `close`, `add`, `delete_row`, ya custom `GSD_CALL` / dynamic API execute karta hai. |
+| **`storeFormDetails(parent_field, field, index?)`** | `multipleFormService.storeFormDetails()` ke through nested/next form stack push karke next form load ya data fetch karta hai. |

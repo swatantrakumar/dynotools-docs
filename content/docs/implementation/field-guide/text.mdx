@@ -1,0 +1,46 @@
+---
+title: text
+description: Implementation setup for single-line text and auto-capitalized text fields.
+---
+
+# `Type: text`
+
+Normal single-line text input (jaise Customer Name, City, Title, Reference Code) ke liye use karein.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | Lowercase/snake name (e.g. `customer_name`) | Record save karte waqt isi key par data store hoga (unique hona chahiye) |
+| **Label** | Readable title (e.g. `Customer Name`) | Screen par label automatically Title Case me dikhega |
+| **Placeholder** | Helper text (e.g. `Enter customer name`) | Input box ke andar placeholder dikhata hai |
+| **Type** | `text` | Single-line text box render karta hai |
+| **Datatype** | `text` \| `first_cap` | `first_cap` daalne par type karte hi har word ka pehla letter automatically Capital ho jata hai |
+| **Field Class** | `col-lg-12`, `col-lg-6`, `col-lg-4`, `col-lg-3` | Blank chhodne par form ke total fields ke hisaab se width auto-set hoti hai (`<=5` -> full, `<=10` -> half, `>10` -> quarter) |
+| **Default Value** | Fixed default text (e.g. `N/A`) | Naya form khulte hi field me pehle se bhari hui value dikhti hai |
+| **Is Mandatory** | `true` \| `false` | `true` par laal `*` dikhta hai aur bina bhare save nahi hota |
+| **Is Disabled** | `true` \| `false` | `true` par user edit nahi kar sakta |
+| **Min Length** / **Max Length** | Positive number (e.g. `2`, `120`) | Minimum aur maximum characters limit enforce karta hai |
+| **Show If** | `"field#op#value"` (`;` se multiple) | Condition match hone par hi field screen par dikhega; hide hone par value clear ho jati hai |
+| **Disable If** / **Mandatory If** | `"field#op#value"` | Condition ke hisaab se dynamically lock ya mandatory banta hai |
+| **Do Not Refresh On Add** | `true` \| `false` | Agar ye field repeating section ke andar hai aur `true` hai, to row add karne ke baad bhi value clear nahi hoti |
+
+## 2. Example Configuration (Customer Name)
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `text` |
+| **Datatype** | `first_cap` |
+| **Field Name** | `customer_name` |
+| **Label** | `Customer Name` |
+| **Placeholder** | `Enter full customer name` |
+| **Field Class** | `col-lg-6` |
+| **Is Mandatory** | `true` |
+| **Min Length** | `2` |
+| **Max Length** | `120` |
+| **Show If** | `customer_category#neq#GUEST` |
+
+## 3. Data & Screen Behavior
+
+- Save karte waqt aage-pichhe ke extra spaces automatically trim ho jate hain; agar sirf spaces hon to empty save hota hai.
+- Form khulne par pehle text field par cursor automatically focus ho jata hai.

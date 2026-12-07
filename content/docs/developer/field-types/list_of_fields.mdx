@@ -1,0 +1,90 @@
+---
+title: list_of_fields
+description: Repeating line-item section with Entry/Entries tabs, inline table, key_value mode, and popup form support — backend keys, multi-part formats, JSON example, and method lifecycle.
+---
+
+# `type: "list_of_fields"`
+
+Repeating line-items / child-records container (`FormComponent` -> `form.component.html` Entry/Entries section & inline table).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Tab & section key (`getListFieldKey`) |
+| `field_name` | `String` | `"sample_details"` / `"line_items"` | Nested `FormGroup` key aur `custmizedFormValue[field_name]` array/object key |
+| `label` | `String` | `"Sample Details"` | Section header |
+| `type` | `String` | `"list_of_fields"` | Repeating line-item section render karta hai |
+| `datatype` | `String` | `""` \| `"key_value"` \| `"list_of_object_with_popup"` | - Default `""`: Entry/Entries tabs + inline table (child controls `templateForm.get(field_name)` group me)<br/>- `"key_value"`: `{ key: value }` map object save hota hai<br/>- `"list_of_object_with_popup"`: Child controls create nahi hote; Add click par `addListOfFields()` popup form modal kholta hai |
+| `list_of_fields` | `[FormFieldsSchema]` | Array of child field definitions | Entry form fields aur inline table columns |
+| `form` | `Reference` | `{ "_id": "...", "name": "..." }` | Popup mode me load hone wala external form reference |
+| `do_not_refresh_on_add` | `Boolean` | `true` \| `false` | Parent & child dono par `true` hone par row add hone ke baad un child fields ki value reset nahi hoti |
+| `primary_key_for_list` | `Boolean` | `true` \| `false` | Child field par lagane se duplicate row entry block hoti hai (`checkDublicateOnForm`) |
+| `primaryKeyCriteria` | `[String]` | `["max_limit#gte#qty"]` | Child field par `#`-separated range/duplicate validation criteria |
+| `allowDuplicacy` | `Boolean` | `true` \| `false` | Duplicate check bypass karta hai |
+| `onClickLoadData` | `Boolean` | `true` \| `false` | `"Load Data"` button enable karta hai |
+| `onClickApiParams` / `onClickCallBackField` / `onClickApiParamsCriteria` | `String / [String]` | API config | `"Load Data"` click par `ApiCallService.getOnClickLoadDataPayloads()` chalata hai |
+| `addNewButtonProperty` | `FieldProperty` | `{ "label": "Add Item", "toolTip": "..." }` | Custom Add button label/tooltip |
+| `scroll` | `Boolean` | `true` \| `false` | `false` hone par `.maxheightdata` scroll cap lagta hai |
+
+## 2. Multi-Part Key Format (`primaryKeyCriteria`)
+
+Format on child field: `["upper_limit#gte"]` (`#` se 2 parts):
+- **Part 0:** Existing list item object me field key (`upper_limit`).
+- **Part 1:** Operator (`lte`, `gte`, `eq` — `CheckIfService.checkDataAlreadyAddedInListOrNot` incoming value ko `Part 2` ke roop me append karke `checkIfCondition(cri, existingRow)` run karta hai).
+
+## 3. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90024",
+  "field_name": "order_items",
+  "label": "Order Items",
+  "type": "list_of_fields",
+  "datatype": "",
+  "do_not_refresh_on_add": true,
+  "field_class": "col-lg-12",
+  "is_mandatory": true,
+  "list_of_fields": [
+    {
+      "_id": "65f1a2b3c4d5e6f7a8b90024a",
+      "field_name": "item_name",
+      "label": "Item Name",
+      "type": "text",
+      "primary_key_for_list": true,
+      "is_mandatory": true,
+      "field_class": "col-lg-4"
+    },
+    {
+      "_id": "65f1a2b3c4d5e6f7a8b90024b",
+      "field_name": "category",
+      "label": "Category",
+      "type": "text",
+      "do_not_refresh_on_add": true,
+      "field_class": "col-lg-4"
+    },
+    {
+      "_id": "65f1a2b3c4d5e6f7a8b90024c",
+      "field_name": "qty",
+      "label": "Quantity",
+      "type": "number",
+      "is_mandatory": true,
+      "field_class": "col-lg-4"
+    }
+  ]
+}
+```
+
+## 4. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):**
+   - Har child field par `modifyData['parent'] = element.field_name` lagta hai aur `modifyData.is_mandatory = false` (taaki main form save block na ho; child mandatory validation `checkDublicateOnForm()` row add karte waqt check karta hai).
+   - Child controls ek nested `FormGroup` (`element.field_name`) me bante hain (except `list_of_object_with_popup`).
+2. **Add / Update Row (`onListFieldPrimaryAction` -> `setValue('', field, false)`):**
+   - `checkIfService.checkDublicateOnForm()` child mandatory + duplicate + `primary_key_for_list` check karta hai.
+   - `listOfFieldsUpdateIndex != -1` ho to existing row update hoti hai; warna nayi row `custmizedFormValue[field_name]` aur `modifyCustmizedFormValue[field_name]` me push hoti hai (child nested `typeahead` / `file` / `list_of_checkbox` values `custmizedKey(field)` se merge hoti hain).
+   - `do_not_refresh_on_add` false fields clear hote hain (`refreshListofField()`).
+3. **Edit / Delete / Popup (`editListOfFiedls`, `openModal`, `addListOfFields`, `updateListofFields`):**
+   - Edit icon / row `(dblclick)` -> `editListOfFiedls(index, field)` -> `formControlService.editeListFieldData()` row ko Entry form me load karta hai aur Entry tab active karta hai.
+   - Popup mode -> `addListOfFields(field)` / `updateListofFields()` -> `storeFormDetails()` -> `MultipleFormService.storeFormDetails()` child form modal open karta hai; submit par `setListoffieldData()` row push/update karta hai.
+4. **Save Payload:** `FormValueService` `custmizedFormValue[field_name]` array (or `key_value` object) ko final payload me bhejta hai.

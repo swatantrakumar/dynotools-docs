@@ -1,0 +1,65 @@
+---
+title: group_of_fields
+description: Inline nested FormGroup container section — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "group_of_fields"`
+
+Inline nested object grouping container (`FormComponent` -> `form.component.html` + `FormFieldComponent` with `contextMode="group"`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Section ID & `hiddenFieldsMap[_id]` key |
+| `field_name` | `String` | `"billing_details"` / `"sample_details"` | Nested `FormGroup` name aur MongoDB nested object key (`record.billing_details`) |
+| `label` | `String` | `"Billing Details"` | Group card header |
+| `type` | `String` | `"group_of_fields"` | Child fields ko nested `FormGroup` ke roop me render karta hai |
+| `list_of_fields` | `[FormFieldsSchema]` | Child field definitions | Child inputs (rendered via `<app-form-field contextMode="group">`) |
+| `show_if` | `String` | `"field#op#val"` | Poore section ko conditional show/hide karta hai (hide hone par group reset hota hai) |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90025",
+  "field_name": "billing_details",
+  "label": "Billing Details",
+  "type": "group_of_fields",
+  "field_class": "col-lg-12",
+  "show_if": "include_billing#eq#true",
+  "list_of_fields": [
+    {
+      "_id": "65f1a2b3c4d5e6f7a8b90025a",
+      "field_name": "billing_city",
+      "label": "City",
+      "type": "text",
+      "is_mandatory": true,
+      "field_class": "col-lg-6"
+    },
+    {
+      "_id": "65f1a2b3c4d5e6f7a8b90025b",
+      "field_name": "billing_pincode",
+      "label": "Pincode",
+      "type": "number",
+      "datatype": "numberOnly",
+      "min_length": 6,
+      "max_length": 6,
+      "field_class": "col-lg-6"
+    }
+  ]
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):**
+   - `list_of_fields` ke har child par `modifyData['parent'] = element.field_name` lagta hai aur `is_mandatory` preserve rehta hai (unlike `list_of_fields`).
+   - Nested `FormGroup` (`forControl[element.field_name]`) create hota hai.
+2. **UI Events (`FormFieldComponent` `contextMode="group"`):**
+   - `parentField = tableField`, `rootField = tableField`, `fieldFormGroup = templateForm.get(tableField.field_name)`.
+   - `setValue`, `updateData`, `inputOnChangeFunc` sab `parentfield` argument ke saath call hote hain taaki `resolveFieldTarget()` aur `custmizedFormValue[parent_group]` properly resolve hon.
+3. **Conditional Hide (`FormComponent.checkFormFieldIfCondition`):**
+   - Jab group hide hota hai: `templateForm.get(element.field_name)?.reset()` aur child `list_of_string`/`chips` customized values clear ho jate hain.
+4. **Edit / Save (`FormControlService` & `FormValueService`):**
+   - Nested object `formValue[element.field_name]` ke child fields hydrate aur serialize hote hain (`date_format` child dates bhi `dd/MM/yyyy` me convert hote hain).

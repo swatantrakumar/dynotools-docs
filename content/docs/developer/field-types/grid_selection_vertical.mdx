@@ -1,0 +1,49 @@
+---
+title: grid_selection_vertical
+description: Transposed vertical parameter table for grid_selection — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "grid_selection_vertical"`
+
+Vertical transposed table view for `grid_selection` (`FormComponent` -> `form.component.html` `@case ('grid_selection_vertical')`), jahan `gridColumns` rows ke roop me aur selected records columns ke roop me dikhte hain.
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Section ID |
+| `field_name` | `String` | `"parameter_matrix"` | `custmizedFormValue[field_name]` key |
+| `label` | `String` | `"Parameter Matrix"` | Header title |
+| `type` | `String` | `"grid_selection_vertical"` | Vertical transposed table render karta hai |
+| `datatype` | `String` | `""` \| `"grid_review"` | Select vs Review icon toggle |
+| `grid` | `Reference` | `{ "_id": "...", "name": "..." }` | Modal grid reference |
+| `gridColumns` | `[GridFieldsSchema]` | Column configs (`field_name`, `label`, `type`, `display`) | Left-side row labels (`<strong>{{ fieldName.label }}</strong>`) |
+| `matching_fields_for_grid_selection` / `grid_modal_filter_required` / `scroll` | `[String] / Boolean` | Same as `grid_selection` | Row matching & scroll control |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90028",
+  "field_name": "test_matrix",
+  "label": "Test Matrix",
+  "type": "grid_selection_vertical",
+  "datatype": "grid_review",
+  "grid": {
+    "_id": "65f1a2b3c4d5e6f7a8b98802",
+    "name": "test_matrix_grid"
+  },
+  "gridColumns": [
+    { "field_name": "parameter", "label": "Parameter", "type": "text", "display": true },
+    { "field_name": "is_approved", "label": "Approved", "type": "checkbox", "display": true }
+  ],
+  "scroll": false,
+  "field_class": "col-lg-12",
+  "is_mandatory": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Select / Review:** Same as `grid_selection` — `setValue('', tableField, false)` (`grid-selection-modal`), `reviewParameters(...)` (`responceData`), aur `gridSelectionResponce(...)`.
+2. **Edit Hydration (`FormControlService.updateFormValue`):** `custmizedFormValue[fieldName]` + `gridDataModify()` se `modifyCustmizedFormValue[fieldName]` populate hota hai.

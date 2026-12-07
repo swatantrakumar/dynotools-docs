@@ -1,0 +1,72 @@
+---
+title: stepper
+description: Multi-step wizard container with per-step FormGroups and Back/Next/Submit navigation — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "stepper"`
+
+Multi-step wizard form layout (`FormComponent` -> `<app-dyno-stepper>` + `<app-form-field contextMode="stepper">`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Stepper ID |
+| `field_name` | `String` | `"onboarding_stepper"` | Stepper wrapper key (note: individual steps ki values root payload me flat save hoti hain!) |
+| `label` | `String` | `"Customer Onboarding"` | Stepper header |
+| `type` | `String` | `"stepper"` | `isStepper = true` enable karta hai aur `<app-dyno-stepper>` render karta hai |
+| `list_of_fields` | `[StepDefinition]` | Array of step objects (`{ _id, field_name, label, list_of_fields }`) | Har step ek nested `FormGroup` (`step.field_name`) banata hai jiske andar us step ke leaf `list_of_fields` render hote hain |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90026",
+  "field_name": "sample_wizard",
+  "label": "Sample Registration Wizard",
+  "type": "stepper",
+  "field_class": "col-lg-12",
+  "list_of_fields": [
+    {
+      "_id": "65f1a2b3c4d5e6f7a8b90026_s1",
+      "field_name": "step_basic",
+      "label": "Basic Details",
+      "list_of_fields": [
+        {
+          "_id": "65f1a2b3c4d5e6f7a8b90026_f1",
+          "field_name": "sample_name",
+          "label": "Sample Name",
+          "type": "text",
+          "is_mandatory": true,
+          "field_class": "col-lg-6"
+        }
+      ]
+    },
+    {
+      "_id": "65f1a2b3c4d5e6f7a8b90026_s2",
+      "field_name": "step_params",
+      "label": "Parameters",
+      "list_of_fields": [
+        {
+          "_id": "65f1a2b3c4d5e6f7a8b90026_f2",
+          "field_name": "remarks",
+          "label": "Remarks",
+          "type": "textarea",
+          "field_class": "col-lg-12"
+        }
+      ]
+    }
+  ]
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):**
+   - Har `step` ke liye `stepper_of_fields` `FormGroup` (`forControl[step.field_name]`) create hota hai aur `responce.isStepper = true` set hota hai.
+   - `data.tree_view_object` ho to uska bhi secondary control `stepper_of_fields` me banta hai.
+2. **UI Navigation (`form.component.html`):**
+   - `j != 0` par **Back** (`stepper.previous()`), non-last step par **Next** (`stepper.next()`), aur last step (`j == tableField.list_of_fields.length - 1`) par `formFieldButtons` (`take_action_on_click(action_button)`) render hote hain.
+3. **Edit / Save (`FormControlService` & `FormValueService`):**
+   - Important: `FormValueService.getFormValue()` har step ke child fields ko flatten karke **root record** (`selectedRow[data.field_name]` / `modifyFormValue[data.field_name]`) par save karta hai (step wrapper key MongoDB me nahi jati).
+   - `FormControlService` edit ke waqt root `formValue[childFieldName]` ko wapas `templateForm.controls[step.field_name].controls[childFieldName]` me hydrate karta hai.

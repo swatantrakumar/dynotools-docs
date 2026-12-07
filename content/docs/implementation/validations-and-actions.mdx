@@ -1,0 +1,57 @@
+---
+title: Validations, Formulas & Actions
+description: Configuring Onchange Function presets, List Of Populated Fields, Show If / Disable If / Mandatory If rules, and button actions.
+---
+
+# Validations, Built-In Formulas & Button Actions
+
+Implementation team bina custom frontend code likhe built-in calculations, field copy rules, conditional visibility, aur action buttons configure kar sakti hai.
+
+## 1. Built-In Calculation & Copy Presets (**Onchange Function** + **Onchange Function Param**)
+
+Ye preset values **Onchange Function Param** field me enter ki ja sakti hain (`number`, `date`, `radio`, `checkbox`, `dropdown`, aur `typeahead` par execute hoti hain):
+
+### Commercial, Quotation, PO & Invoice Calculations
+- `calculate_quote_amount` / `calculate_quote_amount_for_lims` / `calculate_quotation_with_subsequent` / `calculate_automotive_quotation`
+- `calculate_po_row_item` / `calculate_manual_row_item`
+- `calculate_lims_invoice` / `calculate_lims_invoice_extra_amount` / `calculate_lims_invoice_with_po_items` / `calculate_lims_invoice_with_manual_items`
+- `update_invoice_total_on_custom_field` / `credit_note_invoice_calculation`
+- `samplingAmountAddition` / `CALCULATE_TOTAL_AMOUNT` / `get_percent` / `calculate_balance_amount_engagement_letter`
+
+### Travel, Calibration & Validation Presets
+- `getTaWithCalculation` / `funModeTravelChange` / `calculation_travel_claim_sheet`
+- `calculate_next_calibration_due_date` / `getDateInStringFunction` / `buggetForcastCalc`
+- `checkSampleQuantity` — Sample qty ko **Onchange Function Param Criteria** (`["limit_field#gte#list_field"]`) ke hisaab se validate karta hai.
+- `autopopulateFields` — Selection par linked fields auto-populate karta hai.
+
+### Billing, Reporting & Customer Copy Presets
+- `populate_fields` / `populate_fields_for_direct_order` / `populate_fields_for_new_order_flow` (Billing contact, GST, address copy)
+- `populate_fields_for_report` / `populate_fields_for_report_direct_order` / `populate_fields_for_report_for_new_order_flow` (Reporting address copy)
+- `manufactured_as_customer` / `manufactured_as_customer_for_new_order_flow` (Optional override via **List Of Populated Fields**: `["account.name:sample_details.mfg_by"]`)
+- `supplied_as_customer` / `supplied_as_customer_for_new_order_flow`
+- `job_card_series`
+
+---
+
+## 2. Conditional UI Rules
+
+Har input change par form automatically Builder rules re-evaluate karta hai:
+
+- **Show If** (`"field#op#value"`): Condition false hone par field hide hota hai, uski value auto-clear hoti hai, aur mandatory check hat jata hai. Multiple rules `;` se join kar sakte hain (AND logic).
+- **Disable If** / **Disable On Update** / **Disable On Add**: Condition ya create/edit mode ke basis par fields lock/unlock hote hain.
+- **Mandatory If**: Dynamically mandatory flag (`*`) toggle hota hai.
+- **Add New Button If**: `grid_selection` ka `+` button condition ke hisaab se show/hide hota hai.
+
+---
+
+## 3. Inline & Footer Button Actions (**Onclick** -> **Api**)
+
+| **Api** Value | Behavior |
+| :--- | :--- |
+| `save` / `update` / `send_email` | Form validate karke record save / email send karta hai |
+| `updateandnext` | Save karke agle linked form/tab par move karta hai (**Action Name** set karein) |
+| `preview` | Preview modal me formatted report/record dikhata hai |
+| `download_report` / `download_pdf` / `public_download_report` | PDF/Report file download trigger karta hai |
+| `reset` / `previous` / `cancel` / `close` | Form reset, pichhle form par wapas, ya modal close karta hai |
+| `add` / `delete_row` | Inline list add ya grid row delete karta hai |
+| Custom endpoint path / `GSD_CALL` | **Payloads Fields** me listed fields ke saath partial API action trigger karta hai |

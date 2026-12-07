@@ -1,0 +1,52 @@
+---
+title: tree_view_selection
+description: Object dropdown paired with hierarchical Tree View modal picker — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "tree_view_selection"`
+
+Hierarchical tree-backed dropdown selector (`FormFieldComponent` -> `@case ('tree_view_selection')`) jisme `<app-dyno-form-select>` ke upar inline `"Tree View"` link hota hai.
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"department"` / `"category"` | `FormGroup` control key |
+| `label` | `String` | `"Category"` | Floating label |
+| `type` | `String` | `"tree_view_selection"` | Dropdown + `"Tree View"` modal trigger render karta hai |
+| `datatype` | `String` | `"object"` | UI block sirf `field.datatype == 'object'` hone par render hota hai |
+| `api_params` | `String` | Tree API collection/key | `openTreeView()` modal kholne par tree data fetch karne ke liye |
+| `api_params_criteria` | `[String]` | `["status;eq;A;STATIC"]` | `;`-separated tree query criteria |
+| `call_back_field` | `String` | Callback key | Tree response key |
+| `data_template` | `String` | Template key | Optional projection |
+| `treeViewKeys` | `[String]` | `["name", "children"]` | `TreeComponentService` hierarchy traversal keys |
+| `is_mandatory` / `is_disabled` | `Boolean` | `true` \| `false` | Required / disabled state |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90020",
+  "field_name": "test_category",
+  "label": "Test Category",
+  "type": "tree_view_selection",
+  "datatype": "object",
+  "api_params": "category_tree",
+  "api_params_criteria": ["status;eq;A;STATIC"],
+  "call_back_field": "category_tree_data",
+  "treeViewKeys": ["name", "children"],
+  "field_class": "col-lg-6",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **UI Actions (`FormFieldComponent` -> `FormComponent`):**
+   - `"Tree View"` click -> `(inlineActionClick)="host.openTreeView(actionParent, field)"`: `tree-view` modal open karta hai aur `apiService.ResetStaticData(field)` / tree data load karta hai.
+   - Modal selection return par `FormComponent.treeViewResponce(event)` `children`/`add_on_click` strip karke `obj` banata hai, control par `setValue(obj)`, `setValue(..., false)` aur `treeViewData` update karta hai.
+   - Dropdown `(selectionChange)` -> `host.setValue('', field, false)`.
+2. **Edit Hydration (`FormControlService.updateFormValue`):**
+   - `responce.treeViewData[fieldName]` me selected object push karta hai aur control par value set karta hai.

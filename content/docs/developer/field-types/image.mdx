@@ -1,0 +1,37 @@
+---
+title: image
+description: Static image display from etc_fields.image_source — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "image"`
+
+Static image preview element (`FormFieldComponent` -> `@case ('image')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` |
+| `field_name` | `String` | `"banner_image"` | Optional control name |
+| `label` | `String` | `"Header Banner"` | Label |
+| `type` | `String` | `"image"` | `<img [src]="field.etc_fields.image_source">` render karta hai |
+| `etc_fields` | `Map` | `{ "image_source": "https://..." }` or asset path | Image URL / relative asset path |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90035",
+  "field_name": "company_logo_preview",
+  "label": "Company Logo",
+  "type": "image",
+  "field_class": "col-lg-6",
+  "etc_fields": {
+    "image_source": "assets/img/brand/logo.png"
+  }
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+- Pure display field: `FormFieldComponent` directly `field.etc_fields.image_source` ko `<img [src]>` par bind karta hai.

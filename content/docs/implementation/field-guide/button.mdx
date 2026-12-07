@@ -1,0 +1,42 @@
+---
+title: button
+description: Implementation setup for inline and footer action buttons (save, updateandnext, preview, download, custom API).
+---
+
+# `Type: button`
+
+Form ke andar custom inline action buttons (jaise Send OTP, Calculate, Approve) ya form footer buttons (Save, Update & Next, Preview, Download PDF) configure karne ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `save_btn`, `send_otp` | Button identifier |
+| **Label** | e.g. `Save & Continue` | Button text |
+| **Type** | `button` | Primary action button render karta hai |
+| **Is Disabled** | `true` \| `false` | Button disable karne ke liye |
+| **Show If** / **Disable If** | `"field#op#value"` | Condition ke hisaab se button show/hide ya lock karne ke liye |
+| **Onclick** | Action settings object (niche dekhein) | Click par kaunsa action execute hoga |
+
+## 2. **Onclick** Settings Breakdown
+
+| Sub-Setting | Expected Value | Kya Kaam Karta Hai |
+| :--- | :--- | :--- |
+| **Api** | `save`, `update`, `updateandnext`, `send_email`, `preview`, `download_report`, `download_pdf`, `public_download_report`, `reset`, `previous`, `cancel`, `close`, `add`, `delete_row`, `GSD_CALL`, ya custom endpoint path | Click par run hone wala main operation |
+| **Payloads Fields** *(inline partial call)* | `["mobile", "customer.email"]` | Sirf selected fields (dot-path supported) server call me bhejne ke liye |
+| **Action Name** | Target form key (e.g. `next_step_form`) | `updateandnext` / save success ke baad agla form open karne ke liye |
+| **Close Form On Success** | `true` \| `false` | Save successful hone par modal/form close karne ke liye |
+| **Success Msg** / **Error Msg** | Custom toast text | User ko dikhne wale custom alerts |
+
+## 3. Example Configuration (Save & Move to Next Step)
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `button` |
+| **Field Name** | `save_and_next_btn` |
+| **Label** | `Save & Continue` |
+| **Api** | `updateandnext` |
+| **Action Name** | `step_two_form` |
+| **Close Form On Success** | `false` |
+| **Success Msg** | `Step 1 saved successfully` |
+| **Field Class** | `col-lg-3` |

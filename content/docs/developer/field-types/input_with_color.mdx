@@ -1,0 +1,43 @@
+---
+title: input_with_color
+description: Synced hex text input and color swatch picker — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "input_with_color"`
+
+Dual hex text input + inline color swatch (`FormFieldComponent` -> `@case ('input_with_color')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"row_color"` | `FormGroup` control key |
+| `label` | `String` | `"Row Highlight Color"` | Always-floating label |
+| `placeholder` | `String` | `"#FFFFFF"` | Text input placeholder |
+| `type` | `String` | `"input_with_color"` | Hex text + swatch bind karta hai |
+| `defaultValue` | `String` | 7-char hex (e.g. `"#e0f2fe"`) | Initial hex code |
+| `is_mandatory` | `Boolean` | `true` \| `false` | Required flag |
+| `is_disabled` | `Boolean` | `true` \| `false` | Disables text & color inputs |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90014",
+  "field_name": "status_bg_color",
+  "label": "Status Background Color",
+  "placeholder": "#RRGGBB",
+  "type": "input_with_color",
+  "defaultValue": "#dbeafe",
+  "field_class": "col-lg-4",
+  "is_mandatory": false,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **UI Event (`FormFieldComponent` -> `FormComponent.colorchange(tableField, colorval)`):**
+   - Text input `#colortxt` `[value]="colortype.value"` ke saath synced rehta hai.
+   - `(change)` par `host.colorchange(field, colortxt.value)` call hota hai: agar `colorval != "" && colorval.length == 7` ho to `templateForm.get(tableField.field_name).setValue(colorval)`, warna `""` set hota hai.

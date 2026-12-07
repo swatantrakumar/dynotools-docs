@@ -1,0 +1,31 @@
+---
+title: grid_selection_vertical
+description: Implementation setup for transposed vertical parameter review tables.
+---
+
+# `Type: grid_selection_vertical`
+
+`grid_selection` ka vertical layout — jahan columns left side par vertical rows bankar dikhte hain aur har selected record ek column ke roop me dikhta hai (Parameter comparison / review screens ke liye best).
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `test_matrix` | Selected items array save key |
+| **Label** | e.g. `Test Matrix` | Section header |
+| **Type** | `grid_selection_vertical` | Vertical transposed table render karta hai |
+| **Datatype** | `""` \| `grid_review` | Select vs Review icon mode |
+| **Grid** | Grid template reference | Popup grid selection |
+| **Grid Columns** | Columns array | Left-side row labels aur value rendering (`checkbox` tick box ke roop me dikhta hai) |
+| **Scroll** | `true` \| `false` | `false` par fixed height scroll lagta hai |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `grid_selection_vertical` |
+| **Datatype** | `grid_review` |
+| **Field Name** | `test_matrix` |
+| **Label** | `Test Matrix` |
+| **Grid** | `test_matrix_grid` |
+| **Scroll** | `false` |

@@ -1,0 +1,28 @@
+---
+title: daterange
+description: Implementation setup for start and end date range picker pairs.
+---
+
+# `Type: daterange`
+
+Ek hi field ke andar **Start Date** aur **End Date** dono select karwane ke liye use karein (jaise Contract Period, Leave Dates).
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `contract_period` | Is key ke andar `{ start, end }` pair save hota hai |
+| **Label** | e.g. `Contract Period` | Floating header label |
+| **Type** | `daterange` | Side-by-side Start & End date pickers render karta hai |
+| **Is Mandatory** | `true` \| `false` | Red `*` indicator |
+| **Is Disabled** | `true` \| `false` | Dono pickers lock karta hai |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `daterange` |
+| **Field Name** | `contract_period` |
+| **Label** | `Contract Period` |
+| **Field Class** | `col-lg-6` |
+| **Is Mandatory** | `true` |

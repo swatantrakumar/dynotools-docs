@@ -1,0 +1,50 @@
+---
+title: number
+description: Implementation setup for numeric, digit-only, masked, and auto-calculating number fields.
+---
+
+# `Type: number`
+
+Quantities, prices, discounts, percentages, aur fixed-digit numeric codes (jaise Pincode) ke liye use karein.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `qty`, `discount_percent`, `pincode` | Control aur save key |
+| **Label** | e.g. `Discount (%)` | Label |
+| **Placeholder** | e.g. `0` | Placeholder |
+| **Type** | `number` | Numeric input |
+| **Datatype** | `""` \| `text` \| `numberOnly` \| `mask` | - Empty / default: Decimal/integer number box + typing par calculations run hoti hain<br/>- `numberOnly`: Sirf digits allow karta hai (with min/max length)<br/>- `mask`: Formatted digit pattern apply karta hai<br/>- `text` (inside group): Digits-only with length limits |
+| **Mask** | e.g. `0000-0000` | Sirf `mask` variant me pattern apply karne ke liye |
+| **Min Length** / **Max Length** | e.g. `6`, `6` | Digits count limit (`numberOnly` / `text` in group) |
+| **Onchange Function** | `true` \| `false` | `true` hone par typing karte hi formula/validation chalega |
+| **Onchange Function Param** | e.g. `get_percent`, `CALCULATE_TOTAL_AMOUNT`, `checkSampleQuantity`, `calculate_lims_invoice` | Built-in calculation ya validation preset name |
+| **Cal Source Target** | `[{ "source": "gross_amount", "target": "discount_amount" }]` | `get_percent` preset me kis field ka % nikal kar kis field me daalna hai |
+| **Onchange Function Param Criteria** | `["available_qty#gte#allocated_samples"]` | `checkSampleQuantity` ke liye `#`-separated check |
+
+## 2. Multi-Part Value Breakdowns
+
+### A. **Cal Source Target** (`get_percent` ke liye)
+- **`source`:** Base amount wale field ka path (`gross_amount` ya `billing.total`). Base field numeric hona zaroori hai.
+- **`target`:** Result store karne wale field ka path (`discount_amount` ya `tax.cgst`). Formula: `source * entered_percent / 100`.
+
+### B. **Onchange Function Param Criteria** (`checkSampleQuantity` ke liye)
+Format: `"limit_field#operator#list_array_field"` (`#` se 3 parts):
+- **Part 1:** Maximum allowed limit wale field ka code (`available_qty`).
+- **Part 2:** Operator (`gte`, `lte`, `eq`).
+- **Part 3:** Repeating list array ka code (`allocated_samples`) jiske existing rows ka total current value me add karke limit check hoti hai.
+
+## 3. Example Configuration (Discount %)
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `number` |
+| **Field Name** | `discount_percent` |
+| **Label** | `Discount (%)` |
+| **Field Class** | `col-lg-4` |
+| **Onchange Function** | `true` |
+| **Onchange Function Param** | `get_percent` |
+| **Cal Source Target** | `[{ "source": "gross_amount", "target": "discount_amount" }]` |
+
+> **Save Rule:** Agar field khali chhoda jaye to numeric field `0` ke roop me save hota hai. Mandatory hone par negative number (`< 0`) enter karne par save block hota hai.

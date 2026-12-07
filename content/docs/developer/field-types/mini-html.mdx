@@ -1,0 +1,36 @@
+---
+title: mini-html
+description: Compact rich-text HTML editor using minieditorConfig — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "mini-html"`
+
+Compact rich-text HTML editor (`FormFieldComponent` -> `@case ('mini-html')`, `@defer (on idle)` `<angular-editor [config]="host.minieditorConfig">`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` |
+| `field_name` | `String` | `"short_note"` | `FormGroup` HTML string key |
+| `label` | `String` | `"Short Note"` | Section header |
+| `type` | `String` | `"mini-html"` | Compact toolbar `minieditorConfig` use karta hai |
+| `printInPreview` / `is_mandatory` / `is_disabled` | `Boolean` | `true` \| `false` | Preview & validation flags |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90037",
+  "field_name": "footer_note",
+  "label": "Footer Note",
+  "type": "mini-html",
+  "printInPreview": true,
+  "field_class": "col-lg-12",
+  "is_mandatory": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+- Same reactive lifecycle as `html`, lekin `host.minieditorConfig` (lightweight toolbar) ke saath `@defer (on idle)` render hota hai.

@@ -1,0 +1,45 @@
+---
+title: file_for_s3
+description: Direct S3 bucket/key aware file upload — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "file_for_s3"`
+
+S3 bucket-aware upload field (`FormFieldComponent` -> `@default` + `FormFileHelper.openUploadModal`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"s3_attachments"` | `dataListForUpload[field_name]` aur payload key |
+| `label` | `String` | `"Upload to VDR / S3"` | Upload button text |
+| `type` | `String` | `"file_for_s3"` | S3 upload modal context activate karta hai |
+| `maxFileSize` | `Number` | Size limit | Upload size constraint |
+| `publicFile` | `Boolean` | `true` \| `false` | Public S3 access flag |
+| `is_mandatory` / `is_disabled` | `Boolean` | `true` \| `false` | Validation / disable state |
+
+> **Sibling Form Controls Used:** `FormFileHelper.openUploadModal()` runtime par `templateForm.getRawValue()` se `defaultBucket` aur `defaultS3Key` read karke `field['defaultBucket']` / `field['defaultS3Key']` aur `field['tableFields']` modal ko pass karta hai.
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90032",
+  "field_name": "vdr_files",
+  "label": "Upload VDR Files",
+  "type": "file_for_s3",
+  "maxFileSize": 25,
+  "publicFile": false,
+  "field_class": "col-lg-12",
+  "is_mandatory": false,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Upload Modal (`FormFileHelper.openUploadModal`):**
+   - `field.type === 'file_for_s3'` check par `field['tableFields'] = tableFields`, `field['defaultBucket']`, aur `field['defaultS3Key']` attach karta hai before calling `commonFunctionService.openFileUpload()`.
+2. **Save Payload (`FormValueService.getFormValue`):**
+   - `currentField.type == 'file_for_s3'` hone par `modifyFormValue[key] = dataListForUpload[key]` directly raw S3 upload metadata bhejta hai (without stripping via `modifyUploadFiles()`).

@@ -1,0 +1,73 @@
+---
+title: text
+description: Single-line text input (standard and first_cap auto-titlecase) — backend keys, expected values, JSON example, and full method lifecycle.
+---
+
+# `type: "text"`
+
+Standard single-line text input (`FormFieldComponent` -> `@case ('text')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | 24-char Mongo ObjectId string | DOM `id` prefix (`_id + "_" + field_name`), `hiddenFieldsMap[_id]` key, aur focus lookup ID |
+| `field_name` | `String` | Snake/camel key (e.g. `"customer_name"`) | `UntypedFormGroup` control key aur MongoDB payload field name |
+| `label` | `String` | Display label (e.g. `"Customer Name"`) | Floating label (`titlecase` pipe lagta hai) |
+| `placeholder` | `String` | Placeholder text (e.g. `"Enter customer name"`) | Input placeholder (`titlecase` pipe lagta hai) |
+| `type` | `String` | `"text"` | Text renderer select karta hai |
+| `datatype` | `String` | `"text"` \| `"first_cap"` \| `""` | `"first_cap"` hone par `<input appTitleCase>` directive lagti hai jo har word capitalize karti hai |
+| `field_class` | `String` | Bootstrap col class (e.g. `"col-lg-6"`) | Empty hone par `getDivClass()` `<=5` fields -> `col-lg-12`, `<=10` -> `col-lg-6`, `>10` -> `col-lg-3` assign karta hai |
+| `defaultValue` | `String` | Initial default text (e.g. `"N/A"`) | Form creation par control ko is value se initialize karta hai |
+| `is_mandatory` | `Boolean` | `true` \| `false` | `Validators.required` lagata hai aur red `*` show karta hai |
+| `is_disabled` | `Boolean` | `true` \| `false` | Control ko `{ value, disabled: true }` state me banata hai |
+| `min_length` / `max_length` | `Number` | Positive integer (e.g. `3`, `100`) | `Validators.minLength` / `Validators.maxLength` attach hota hai |
+| `show_if` / `disable_if` / `mandatory_if` | `String` | `"key#op#val"` (multiple `;` se) | Conditional show/hide, disable/enable, aur dynamic required rules |
+| `do_not_refresh_on_add` | `Boolean` | `true` \| `false` | `list_of_fields` add ke baad value reset hone se bachata hai |
+
+## 2. Multi-Part Key Format (`show_if` / `disable_if` / `mandatory_if`)
+
+Example: `"order_type#eq#DOMESTIC;status#neq#CLOSED"`
+- **Outer `;` split:** Har semicolon-separated part AND condition hai (sabhi true hone chahiye).
+- **Inner `#` split (`part0#part1#part2#part3`):**
+  - **Part 0:** Form value dot-path (`"order_type"`).
+  - **Part 1:** Operator (`eq`, `neq`, `in`, `nin`, `gte`, `lte`, `exists`, `notexist`).
+  - **Part 2:** Compare value (`"DOMESTIC"`).
+  - **Part 3 (optional):** `"STATIC"` (Part 0 literal) ya `"dynamic"` (Part 2 form field path).
+
+## 3. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90001",
+  "field_name": "customer_name",
+  "label": "Customer Name",
+  "placeholder": "Enter full customer name",
+  "type": "text",
+  "datatype": "first_cap",
+  "field_class": "col-lg-6",
+  "defaultValue": "",
+  "is_mandatory": true,
+  "is_disabled": false,
+  "min_length": 2,
+  "max_length": 120,
+  "show_if": "customer_category#neq#GUEST",
+  "disable_if": "",
+  "mandatory_if": ""
+}
+```
+
+## 4. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm` -> `createFormControl` -> `validator`):**
+   - `disabled = field.is_disabled || !!field.disable_if`.
+   - `defaultValue` ho to uske saath, warna `''` ke saath `new UntypedFormControl({ value, disabled }, validators)` banata hai.
+   - `validator(field)` `is_mandatory` -> `Validators.required`, `min_length` -> `Validators.minLength`, `max_length` -> `Validators.maxLength` add karta hai.
+   - `getFocusField()` root par pehle `type === 'text'` field par auto-focus karta hai (`id = _id + "_" + field_name`).
+2. **UI Events (`FormFieldComponent`):**
+   - Pure reactive `[formControlName]="field.field_name"` binding — koi custom `(change)` ya `(keyup)` host call nahi hota.
+   - `datatype == 'first_cap'` hone par `appTitleCase` directive input value format karti hai.
+3. **Edit / Patch (`FormControlService.updateFormValue`):**
+   - `responce.templateForm.controls[fieldName].setValue(value)` (default branch) directly form value set karta hai.
+4. **Save & Sanitize (`FormValueService.getFormValue` + `CommonFunctionService.sanitizeObject`):**
+   - `sanitizeObject()` me `case "text"`: empty string `""` ya sirf spaces (`removeSpaceFromString`) ko `null` me convert karta hai; non-empty string ko trim karke payload me bhejta hai.

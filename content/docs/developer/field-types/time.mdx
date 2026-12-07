@@ -1,0 +1,46 @@
+---
+title: time
+description: 12-hour or 24-hour time picker input — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "time"`
+
+Custom time picker input (`FormFieldComponent` -> `@case ('time')` -> `<app-dyno-time>`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"reporting_time"` / `"slot_time"` | `FormGroup` control key |
+| `label` | `String` | `"Reporting Time"` | Label |
+| `placeholder` | `String` | `"HH:MM"` ya `"HH:MM AM/PM"` | Optional override (default auto-picks based on `time_format`) |
+| `type` | `String` | `"time"` | `<app-dyno-time>` render karta hai |
+| `time_format` | `String` | `"12"` \| `"24"` | `"24"` hone par `[format]="24"` aur default placeholder `"HH:MM"`; warna `12` hour `"HH:MM AM/PM"` |
+| `is_mandatory` | `Boolean` | `true` \| `false` | Required validator |
+| `is_disabled` | `Boolean` | `true` \| `false` | Control disable state |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90012",
+  "field_name": "collection_time",
+  "label": "Collection Time",
+  "placeholder": "",
+  "type": "time",
+  "time_format": "12",
+  "field_class": "col-lg-4",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService`):**
+   - Standard `UntypedFormControl` with `validator(field)`.
+2. **UI (`FormFieldComponent` -> `<app-dyno-time>`):**
+   - `[format]="field.time_format == '24' ? 24 : 12"` pass hota hai; `dynoTimePicker.isOpen` floating border active karta hai.
+3. **Edit / Save (`FormControlService` & `FormValueService`):**
+   - Direct string time value patch aur serialize hoti hai.

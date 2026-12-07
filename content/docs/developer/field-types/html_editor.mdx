@@ -1,0 +1,37 @@
+---
+title: html_editor
+description: TinyMCE advanced rich-text HTML editor — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "html_editor"`
+
+TinyMCE advanced rich-text editor (`FormFieldComponent` -> `@case ('html_editor')`, `@defer (on idle)` `<editor [apiKey]="host.tinymceapikey" [init]="host.tinymceConfig">`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` |
+| `field_name` | `String` | `"report_template"` | `FormGroup` HTML string key |
+| `label` | `String` | `"Report Template"` | Section header (`isStepper ? rootField.label : field.label`) |
+| `type` | `String` | `"html_editor"` | TinyMCE `<editor>` render karta hai (`buildTinymceConfig` + image picker support) |
+| `printInPreview` / `is_mandatory` / `is_disabled` | `Boolean` | `true` \| `false` | Preview & validation flags |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90038",
+  "field_name": "certificate_body",
+  "label": "Certificate Body",
+  "type": "html_editor",
+  "printInPreview": true,
+  "field_class": "col-lg-12",
+  "is_mandatory": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+- `FormComponent.tinymceConfig` lazily builds TinyMCE config once (`buildTinymceConfig()`, 500px height, tables, print, image blob picker).
+- API key `storageService.getApplicationSetting()?.tinyMicCapikey` se override ho sakti hai (`Common.TINYMICAPIKEY` fallback).

@@ -1,4 +1,36 @@
-import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
+import type { BaseLayoutProps, LinkItemType } from 'fumadocs-ui/layouts/shared';
+import type { DocsUser } from '@/lib/auth';
+import { AuthNavAction } from '@/components/AuthNavAction';
+
+const navLinks: LinkItemType[] = [
+  {
+    text: 'Overview',
+    url: '/docs',
+  },
+  {
+    text: 'For Developer',
+    url: '/docs/developer',
+    active: 'nested-url',
+  },
+  {
+    text: 'For Implementation',
+    url: '/docs/implementation',
+    active: 'nested-url',
+  },
+  {
+    text: 'For End Users',
+    url: '/docs/end-users',
+    active: 'nested-url',
+  },
+  {
+    text: 'Grid Types',
+    url: '/docs/grids/grid-types',
+  },
+  {
+    text: 'Recipes',
+    url: '/docs/recipes/create-module-and-form',
+  },
+];
 
 export const baseOptions: BaseLayoutProps = {
   nav: {
@@ -15,23 +47,25 @@ export const baseOptions: BaseLayoutProps = {
       </span>
     ),
   },
-  links: [
-    {
-      text: 'Documentation',
-      url: '/docs',
-      active: 'nested-url',
-    },
-    {
-      text: 'Input Types',
-      url: '/docs/forms-and-inputs/input-types',
-    },
-    {
-      text: 'Grid Types',
-      url: '/docs/grids/grid-types',
-    },
-    {
-      text: 'Recipes',
-      url: '/docs/recipes/create-module-and-form',
-    },
-  ],
+  links: navLinks,
 };
+
+export function getBaseOptions(
+  user: DocsUser | null,
+  options?: { includeAuthAction?: boolean }
+): BaseLayoutProps {
+  const includeAuthAction = options?.includeAuthAction ?? true;
+  return {
+    ...baseOptions,
+    links: includeAuthAction
+      ? [
+          ...navLinks,
+          {
+            type: 'custom',
+            secondary: true,
+            children: <AuthNavAction initialUser={user} variant="navbar" />,
+          },
+        ]
+      : navLinks,
+  };
+}

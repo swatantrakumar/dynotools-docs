@@ -1,0 +1,48 @@
+---
+title: api
+description: API-verified input field with live status icon — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "api"`
+
+Live API verification input (`FormFieldComponent` -> `@case ('api')`) jo server validation result ke hisaab se green checkmark (`done`) ya red cross (`close`) icon dikhata hai.
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"gstin"` | `FormGroup` control key |
+| `label` | `String` | `"Verify GSTIN"` | Label |
+| `placeholder` | `String` | `"Enter GSTIN to verify"` | Placeholder |
+| `type` | `String` | `"api"` | API status icon renderer select karta hai |
+| `api` | `String` | Backend endpoint path (e.g. `"verify/gstin"`) | `apiService.fieldDinamicApi(api, payload)` call karne ka URL/key |
+| `api_call_name` | `String` | `"gst_number"` | `FormCreationService` aur `FormComponent.dinamicApiCall()` me switch selector |
+| `is_mandatory` | `Boolean` | `true` \| `false` | `Validators.required` |
+| `is_disabled` | `Boolean` | `true` \| `false` | Control disable state |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90006",
+  "field_name": "gst_verify",
+  "label": "GST Verification",
+  "placeholder": "Enter 15-digit GSTIN",
+  "type": "api",
+  "api": "gst/verify",
+  "api_call_name": "gst_number",
+  "field_class": "col-lg-6",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.createFormControl`):**
+   - `case "api"` me `field.api_call_name === 'gst_number'` hone par `customvalidationService.isValidGSTNumber` async validator attach hota hai.
+2. **Dynamic API Verification (`FormComponent.dinamicApiCall` & `setDinamicApiResponce`):**
+   - Jab `dataShareService.checkValidation` `"gst_number"` emit karta hai, `FormComponent` `dinamicApiCall(element, data.value)` chalata hai: `payload['gstin'] = value` aur `apiService.fieldDinamicApi(field.api, payload)`.
+   - Response aane par `dataShareService.fieldDinamicResponce` -> `setDinamicApiResponce(responce)` `this.fieldApiValidaton = responce.result ? responce.result.sts : 'inactive'` aur `this.fieldApiValMsg = responce.message` set karta hai.
+   - `FormFieldComponent` suffix icon (`done` for `'Active'`, `close` otherwise) aur tooltip `host.fieldApiValMsg` render karta hai.

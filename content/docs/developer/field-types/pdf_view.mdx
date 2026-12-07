@@ -1,0 +1,44 @@
+---
+title: pdf_view
+description: Base64 PDF previewer with attachment list switcher — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "pdf_view"`
+
+Embedded PDF viewer (`FormComponent` -> `form.component.html` `@case ('pdf_view')` using `<ngx-extended-pdf-viewer [base64Src]="pdfViewLink">`) + attachment list switcher.
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Field ID |
+| `field_name` | `String` | `"document_preview"` | Identifier |
+| `label` | `String` | `"PDF Preview"` | Field label |
+| `type` | `String` | `"pdf_view"` | `ngx-extended-pdf-viewer` + file table render karta hai |
+| `ddn_field` | `String` | Static data array key (e.g. `"pdf_files"`) | `staticData[ddn_field]` array of `{ fileName, rollName, bytes }` objects |
+| `onchange_api_params` / `onchange_call_back_field` / `onchange_api_params_criteria` | `String / [String]` | API / `"QTMP:..."` config | Edit row open hone par `setNewForm()` & `ApiCallService.getOnchangePayload()` automatically PDF bytes fetch karta hai |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90034",
+  "field_name": "report_pdf_view",
+  "label": "Report PDF Preview",
+  "type": "pdf_view",
+  "ddn_field": "pdf_attachments",
+  "onchange_api_params": "QTMP:GET_PDF_BYTES",
+  "onchange_call_back_field": "pdf_attachments",
+  "onchange_api_params_criteria": ["_id;eq;_id"],
+  "field_class": "col-lg-12"
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Load (`FormCreationService.setNewForm`):**
+   - `element.type == 'pdf_view'` ko `editorTypeFieldList` me push karta hai aur selected row hone par `staticModal` payload prepare karta hai.
+2. **Static Data Hydration (`FormComponent.setStaticData` -> `FormFileHelper.resolvePdfStaticData`):**
+   - `staticData[element.ddn_field]` update hote hi `fileHelper.resolvePdfStaticData()` pehle entry ke `bytes` ko `this.pdfViewLink` me set karta hai aur `this.pdfViewListData` populate karta hai.
+3. **Attachment Switch (`changePdfView(file)` -> `FormFileHelper.resolvePdfViewLink`):**
+   - Attachment table ke kisi file link par click karne par `this.pdfViewLink = file.bytes` update hota hai.

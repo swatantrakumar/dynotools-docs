@@ -1,0 +1,30 @@
+---
+title: html_view
+description: Implementation setup for read-only formatted HTML preview boxes.
+---
+
+# `Type: html_view`
+
+Server se generate hone wala read-only HTML summary ya formatted preview form ke andar dikhane ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `preview_summary` | Control key |
+| **Label** | e.g. `Preview Summary` | Label |
+| **Type** | `html_view` | Read-only HTML viewer render karta hai |
+| **Ddn Field** | e.g. `preview_summary_html` | Jis bucket me server se HTML aayega |
+| **Api Params** / **Call Back Field** | e.g. `QTMP:html_view_summary` | HTML content fetch config |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `html_view` |
+| **Field Name** | `preview_summary` |
+| **Label** | `Preview Summary` |
+| **Ddn Field** | `preview_summary_html` |
+| **Api Params** | `QTMP:html_view_summary` |
+| **Call Back Field** | `preview_summary_html` |
+| **Field Class** | `col-lg-12` |

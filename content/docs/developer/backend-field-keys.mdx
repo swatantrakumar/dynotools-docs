@@ -1,0 +1,171 @@
+---
+title: Backend Field Keys Schema
+description: Complete field-level JSON keys from node-js-server-code (FormFieldsSchema, FormSchema, APIReference, FieldProperty) and per-field.type breakdown consumed by FormComponent & FormFieldComponent.
+---
+
+# Backend Field Keys Schema (Form Metadata)
+
+Ye reference backend Mongoose schemas (`node-js-server-code/server/model/builder/formFieldsSchema.js`, `formSchema.js`, `apiReference.js`, `fieldProperty.js`, `baseEntity.js`) aur Angular runtime (`FormCreationService`, `FormControlService`, `FormComponent`, `FormFieldComponent`) par based hai.
+
+---
+
+## 1. Common Keys (Shared Across All `field.type` Objects)
+
+Har `el_form_fields` object me ye base keys available hoti hain:
+
+| Key | Schema Type | Purpose |
+| :--- | :--- | :--- |
+| `_id` | `String` | Unique field ID (`hiddenFieldsMap[_id]`, DOM element `id` prefix) |
+| `field_name` | `String` | Reactive `FormGroup` control key aur save payload field key |
+| `name` | `String` | Internal template field identifier |
+| `label` | `String` | UI label (template me `titlecase` pipe ke saath render hota hai) |
+| `label_type` | `String` | Label rendering variant metadata |
+| `placeholder` | `String` | Input / selector placeholder text |
+| `description` | `String` | Field description / helper documentation |
+| `type` | `String` | Renderer switch (`text`, `number`, `dropdown`, `typeahead`, `date`, `list_of_fields`, etc.) |
+| `datatype` | `String` | Sub-variant (`first_cap`, `numberOnly`, `mask`, `object`, `key_value`, `chips`, `list_of_object`, `list_of_object_with_popup`, `grid_review`) |
+| `field_class` | `String` | Bootstrap grid / column class (`col-md-6`, `col-lg-12`, etc.) |
+| `width` / `text_align` | `String` | Inline column width aur text alignment |
+| `display_name` | `String` | Nested object display property name |
+| `defaultValue` | `String` | Default initial value (e.g. `date` field ke liye default date rule) |
+| `is_mandatory` | `Boolean` | `Validators.required` / `Validators.requiredTrue` aur `*` indicator |
+| `is_disabled` | `Boolean` | Control ko initially disabled/read-only banata hai |
+| `disable_on_update` / `disable_on_add` | `Boolean` | Edit mode ya Add mode ke hisaab se disable toggle |
+| `show_if` | `String` | Conditional visibility expression (`CheckIfService.checkShowIf`) |
+| `disable_if` / `mandatory_if` | `String` | Conditional disable aur dynamic mandatory rules |
+| `can_update_if` / `can_add_if` | `Map` | Row/field add or update permission criteria |
+| `hide_in_inline_grid` / `notDisplay` | `Boolean` | Inline table column hide controls |
+| `do_not_refresh_field` | `Boolean` | Form reset par field value preserve karne ke liye |
+| `etc_fields` | `Map<Object>` | Extra custom metadata (`image_source`, `minDate`, `maxDate`, etc.) |
+| `availability` | `[String]` | Platform availability tags (`web`, `mobile`, etc.) |
+| `module` / `permission` / `admin_field` | `String / Boolean` | Module tag, permission key, aur admin-only flag |
+| `hideOnMobile` / `deleteOnMobile` / `fieldSizeHalfOnApp` | `Boolean` | Mobile app layout/visibility flags |
+| `leftToRightSwipeApp` / `showOnlyLabelOnApp` / `actionBgColorApp` / `ionicIconApp` | `Boolean / String` | Mobile Ionic app rendering options |
+
+---
+
+## 2. Sub-Object Schemas (`onclick`, `property`, `Reference`)
+
+### A. `onclick` (`APIReference` Schema)
+Button aur footer actions par use hota hai:
+
+| Key | Type | Purpose |
+| :--- | :--- | :--- |
+| `api` | `String` | Action key (`save`, `update`, `updateandnext`, `send_email`, `preview`, `download_report`, `download_pdf`, `public_download_report`, `reset`, `previous`, `cancel`, `close`, `add`, `delete_row`, `GSD_CALL`, ya custom endpoint) |
+| `payloads_fields` | `[String]` | Custom API / `partialDataSave` call me bheje jane wale field names |
+| `callback` | `String` | API response callback handler identifier |
+| `action_name` | `String` | Secondary action / target form name (`checkOnSuccessAction`) |
+| `close_form_on_success` | `Boolean` | Save success par modal/form close karne ke liye |
+| `success_msg` / `error_msg` | `String` | Custom toast notifications |
+| `templateType` | `String` | Template context type |
+
+### B. `property` / `addNewButtonProperty` / `selectButtonProperty` / `reviewButtonProperty` (`FieldProperty` Schema)
+| Key | Type | Purpose |
+| :--- | :--- | :--- |
+| `label` | `String` | Custom button label override (default: `Add New`, `Select`, `Review`) |
+| `toolTip` | `String` | Button hover tooltip text |
+| `ngClass` | `String` | Custom CSS class override |
+
+---
+
+## 3. Complete Per-`field.type` Field Keys Breakdown
+
+> **Deep Dive:** Kisi bhi `field.type` par click karke uske exact expected values, multi-part format breakdowns (`;`, `#`, `:`, `+`), JSON example, aur called Angular methods dekhein ([Field Types Menu](/docs/developer/field-types)).
+
+### A. Text, Identity & Masked Fields
+
+| `field.type` | Relevant Backend Keys | Behavior / Notes |
+| :--- | :--- | :--- |
+| [`text`](/docs/developer/field-types/text) | `field_name`, `label`, `placeholder`, `datatype` (`'text'` \| `'first_cap'`), `is_mandatory`, `is_disabled`, `min_length`, `max_length`, `defaultValue` | `datatype: 'first_cap'` par `appTitleCase` directive lagti hai |
+| [`password`](/docs/developer/field-types/password) | `field_name`, `label`, `placeholder`, `is_mandatory`, `is_disabled`, `min_length`, `max_length` | Built-in eye visibility toggle button |
+| [`email`](/docs/developer/field-types/email) | `field_name`, `label`, `placeholder`, `is_mandatory`, `is_disabled` | Angular `Validators.email` automatically attach hota hai |
+| [`gst_number`](/docs/developer/field-types/gst_number) | `field_name`, `label`, `placeholder`, `is_mandatory`, `is_disabled`, `onchange_api_params`, `onchange_call_back_field` | Async `isValidGSTNumber` validator; root `(change)` par `setValue('', field, false)` call hota hai |
+| [`po_number`](/docs/developer/field-types/po_number) | `field_name`, `label`, `placeholder`, `is_mandatory`, `is_disabled` | Regex `^(?!-)(?!.*--)[A-Za-z0-9-]+(?<!-)$` enforce hota hai |
+| [`api`](/docs/developer/field-types/api) | `field_name`, `label`, `placeholder`, `api`, `api_call_name` (e.g. `'gst_number'`), `is_mandatory`, `is_disabled` | Server validation icon (`host.fieldApiValidaton` / `host.fieldApiValMsg`) render karta hai |
+| [`mobile`](/docs/developer/field-types/mobile) | `field_name`, `label`, `placeholder`, `mask`, `is_mandatory`, `is_disabled` | `[mask]="field.mask"`, `OnlyNumber="true"`, max 20 characters |
+| [`textarea`](/docs/developer/field-types/textarea) | `field_name`, `label`, `placeholder`, `is_mandatory`, `is_disabled`, `min_length`, `max_length` | Multi-line textarea control |
+
+---
+
+### B. Numeric, Date, Time & Color Fields
+
+| `field.type` | Relevant Backend Keys | Behavior / Notes |
+| :--- | :--- | :--- |
+| [`number`](/docs/developer/field-types/number) | `field_name`, `label`, `placeholder`, `datatype` (`'text'` \| `'numberOnly'` \| `'mask'`), `mask`, `min_length`, `max_length`, `is_mandatory`, `is_disabled`, `onchange_function`, `onchange_function_param`, `onchange_function_param_criteria`, `calculate_on_field`, `calSourceTarget` | `(keyup)` par `inputOnChangeFunc` trigger hota hai (`numberOnly`/`mask` variants me `NumberOnly="true"` aur `[mask]`) |
+| [`date`](/docs/developer/field-types/date) | `field_name`, `label`, `placeholder`, `datatype` (`'object'` \| `'text'`), `date_format`, `defaultValue`, `etc_fields.minDate`, `etc_fields.maxDate`, `is_mandatory`, `is_disabled`, `onchange_function`, `onchange_function_param`, `onchange_api_params`, `onchange_call_back_field`, `onchange_api_params_criteria`, `onchange_data_template` | `datatype: 'object'` hone par `etc_fields.minDate` / `etc_fields.maxDate` (days offset, ya `'-1'` for full range) se `minDate`/`maxDate` compute hote hain; `(dateChange)` triggers `inputOnChangeFunc` |
+| [`daterange`](/docs/developer/field-types/daterange) | `field_name`, `label`, `is_mandatory`, `is_disabled` | Nested `FormGroup` with `{ start, end }` `<app-dyno-date>` pickers |
+| [`time`](/docs/developer/field-types/time) | `field_name`, `label`, `placeholder`, `time_format` (`'12'` \| `'24'`), `is_mandatory`, `is_disabled` | `<app-dyno-time>` 12h AM/PM ya 24h mode |
+| [`color`](/docs/developer/field-types/color) | `field_name`, `label`, `placeholder`, `mask`, `is_mandatory`, `is_disabled` | Native color picker input |
+| [`input_with_color`](/docs/developer/field-types/input_with_color) | `field_name`, `label`, `placeholder`, `is_mandatory`, `is_disabled` | Synced hex text input + color swatch (`colorchange`) |
+
+---
+
+### C. Dropdown, Typeahead, Radio, Checkbox & Tree Fields
+
+| `field.type` | Relevant Backend Keys | Behavior / Notes |
+| :--- | :--- | :--- |
+| [`dropdown`](/docs/developer/field-types/dropdown) | `field_name`, `label`, `ddn_field`, `datatype` (`'text'` \| `'object'` \| `'key_value'`), `multi_select`, `add_new_enabled`, `add_new_form`, `add_new_target_field`, `api_params`, `api_params_criteria`, `call_back_field`, `data_template`, `onchange_api`, `onchange_api_params`, `onchange_call_back_field`, `onchange_api_params_criteria`, `onchange_data_template`, `onchange_function`, `onchange_function_param`, `listOfPopulatedFields`, `formValueAsObjectForQtmp`, `resetFormAfterQtmp`, `do_not_auto_trigger_on_edit` | `<app-dyno-form-select>` search, clear, multi-select, cascading API, auto-populate (`COMPLETE_OBJECT` / `FORM_FIELDS` / `STATIC_FIELDS`), aur `+ Add New` modal flow |
+| [`typeahead`](/docs/developer/field-types/typeahead) | `field_name`, `label`, `datatype` (`'object'` \| `'list_of_object'` \| `'chips'` \| `'text'`), `api_params`, `api_params_criteria`, `call_back_field`, `data_template`, `add_new_enabled`, `add_new_form`, `add_new_target_field`, `onchange_get_next_form`, `find_child_form`, `moveFieldsToNewForm`, `itemListHover`, `draggable`, `hideDeleteInList`, `onchange_api_params`, `onchange_call_back_field`, `onchange_api_params_criteria`, `onchange_function`, `onchange_function_param`, `resetFormAfterQtmp` | 250ms RxJS debounced live search (`scheduleTypeaheadFetch`); `object` par `isValidData` async validator aur `onchange_get_next_form` edit flow |
+| [`radio`](/docs/developer/field-types/radio) | `field_name`, `label`, `ddn_field`, `datatype` (`'key_value'` \| array), `is_mandatory`, `is_disabled`, `onchange_function`, `onchange_function_param`, `onchange_api_params`, `onchange_call_back_field`, `onchange_api_params_criteria` | Selection change par `inputOnChangeFunc` trigger hota hai |
+| [`checkbox`](/docs/developer/field-types/checkbox) | `field_name`, `label`, `is_mandatory`, `is_disabled`, `onchange_function`, `onchange_function_param`, `listOfPopulatedFields` | Mandatory hone par `Validators.requiredTrue`; `(change)` par `inputOnChangeFunc` |
+| [`list_of_checkbox`](/docs/developer/field-types/list_of_checkbox) | `field_name`, `label`, `ddn_field`, `is_mandatory`, `is_disabled` | `FormArray` of booleans + search (>10 items) + Select All/Clear |
+| [`tree_view_selection`](/docs/developer/field-types/tree_view_selection) | `field_name`, `label`, `datatype` (`'object'`), `api_params`, `api_params_criteria`, `call_back_field`, `data_template`, `treeViewKeys`, `tree_view_object`, `is_mandatory` | Dropdown + `"Tree View"` link jo `tree-view` modal kholta hai |
+| [`dropdown_on_tree_view_selection`](/docs/developer/field-types/dropdown_on_tree_view_selection) | `field_name`, `label`, `datatype` (`'object'`), `ddn_field`, `api_params`, `api_params_criteria`, `call_back_field`, `treeViewKeys`, `is_mandatory` | `staticData[ddn_field]` dropdown + `"Tree View"` modal link |
+| [`tree_view`](/docs/developer/field-types/tree_view) | `field_name`, `label`, `api_params`, `api_params_criteria`, `call_back_field`, `treeViewKeys`, `tree_view_object`, `is_mandatory` | Root permission/hierarchy tree modal selector |
+
+---
+
+### D. String Lists & Nested Container Fields
+
+| `field.type` | Relevant Backend Keys | Behavior / Notes |
+| :--- | :--- | :--- |
+| [`list_of_string`](/docs/developer/field-types/list_of_string) | `field_name`, `label`, `placeholder`, `datatype` (`'chips'` \| `'chips_with_mask'` \| `'mask'`), `mask`, `itemListHover`, `draggable`, `hideDeleteInList`, `is_mandatory`, `is_disabled` | Chips mode (Enter/Comma/Blur) ya Add/Update button + inline/overlay hover list |
+| [`list_of_fields`](/docs/developer/field-types/list_of_fields) | `field_name`, `label`, `datatype` (`'key_value'` \| `'list_of_object_with_popup'`), `list_of_fields`, `form` (`Reference`), `fields` (`Map`), `do_not_refresh_on_add`, `do_not_refresh_field`, `add_list_field`, `primary_key_for_list`, `primaryKeyCriteria`, `allowDuplicacy`, `onClickLoadData`, `onClickApiParams`, `onClickCallBackField`, `onClickApiParamsCriteria`, `scroll`, `addNewButtonProperty`, `property`, `show_if` | Entry/Entries tabs + inline table (or popup form when `list_of_object_with_popup` or `form._id` configured) |
+| [`group_of_fields`](/docs/developer/field-types/group_of_fields) | `field_name`, `label`, `list_of_fields`, `show_if` | Nested `FormGroup` section rendering child fields inline |
+| [`stepper`](/docs/developer/field-types/stepper) | `field_name`, `label`, `list_of_fields` (array of step definitions containing `field_name`, `label`, `list_of_fields`) | Multi-step wizard (`app-dyno-stepper`) with per-step `FormGroup` |
+
+---
+
+### E. Grids, Selectors & Drag-Drop Fields
+
+| `field.type` | Relevant Backend Keys | Behavior / Notes |
+| :--- | :--- | :--- |
+| [`grid_selection`](/docs/developer/field-types/grid_selection) | `field_name`, `label`, `datatype` (`'grid_review'`), `grid` (`Reference`), `gridColumns` (`[GridFields]`), `single_select_grid`, `grid_header_button`, `grid_selection_button_label`, `grid_modal_filter_required`, `matching_fields_for_grid_selection`, `grid_row_refresh_icon`, `grid_row_selection`, `dataFilterCriteria`, `draggable`, `hideDeleteInList`, `add_new_enabled`, `add_new_form`, `addNewButtonIf`, `addNewButtonProperty`, `selectButtonProperty`, `reviewButtonProperty`, `onchange_function`, `onchange_function_param`, `colorCriteria`, `is_mandatory`, `scroll` | Modal grid picker + selected rows inline table + optional review mode + drag reorder |
+| [`grid_selection_vertical`](/docs/developer/field-types/grid_selection_vertical) | `field_name`, `label`, `datatype` (`'grid_review'`), `grid` (`Reference`), `gridColumns`, `selectButtonProperty`, `reviewButtonProperty`, `matching_fields_for_grid_selection`, `grid_modal_filter_required` | Vertical card/parameter layout for `grid_selection` |
+| [`tabular_data_selector`](/docs/developer/field-types/tabular_data_selector) | `field_name`, `label`, `ddn_field`, `gridColumns`, `disableRowIf`, `disableRowIfOnlySelection`, `checkDisableRowIf` | Dual-table checkbox selector (right source table -> left selected table) |
+| [`drag_drop`](/docs/developer/field-types/drag_drop) | `field_name`, `label`, `ddn_field`, `gridColumns` | Two-column CDK drag-and-drop assignment board |
+
+---
+
+### F. Files, Editors, Maps, Progress & Static Elements
+
+| `field.type` | Relevant Backend Keys | Behavior / Notes |
+| :--- | :--- | :--- |
+| [`file`](/docs/developer/field-types/file) / [`file_for_s3`](/docs/developer/field-types/file_for_s3) | `field_name`, `label`, `maxFileSize`, `publicFile`, `bulk_download`, `is_mandatory`, `is_disabled`, `etc_fields` | File upload modal + uploaded files table (`file_for_s3` also reads `defaultBucket`/`defaultS3Key` from form values) |
+| [`input_with_uploadfile`](/docs/developer/field-types/input_with_uploadfile) | `field_name`, `label`, `placeholder`, `maxFileSize`, `publicFile`, `is_mandatory` | Read-only text input showing selected file names + upload icon button |
+| [`pdf_view`](/docs/developer/field-types/pdf_view) | `field_name`, `label`, `ddn_field`, `onchange_api_params`, `onchange_call_back_field`, `onchange_api_params_criteria` | Base64 bytes PDF viewer (`staticData[ddn_field]`) |
+| [`image`](/docs/developer/field-types/image) | `field_name`, `label`, `etc_fields.image_source` | Static image preview |
+| [`html`](/docs/developer/field-types/html) / [`mini-html`](/docs/developer/field-types/mini-html) / [`html_editor`](/docs/developer/field-types/html_editor) | `field_name`, `label`, `is_disabled`, `printInPreview` | Rich text WYSIWYG (`@kolkov/angular-editor` ya TinyMCE) |
+| [`html_view`](/docs/developer/field-types/html_view) / [`info_html`](/docs/developer/field-types/info_html) | `field_name`, `label`, `ddn_field`, `printInPreview` | Read-only HTML preview populated from `staticData[ddn_field]` |
+| [`gmap`](/docs/developer/field-types/gmap) / [`gmapview`](/docs/developer/field-types/gmapview) | `field_name`, `label`, `placeholder` | Google Places autocomplete + Fullscreen map picker modal |
+| [`step_progress_bar`](/docs/developer/field-types/step_progress_bar) | `field_name`, `label`, `ddn_field`, `api_params`, `api_params_criteria`, `call_back_field` | Status steps bar (`complete`, `progress`, `hold`, `cancel`, `pending`) + refresh button |
+| [`label`](/docs/developer/field-types/label) | `field_name`, `label`, `background_color`, `color`, `etc_fields` | Static styled section banner/label |
+| [`button`](/docs/developer/field-types/button) | `field_name`, `label`, `is_disabled`, `iconName`, `onclick` (`APIReference`), `openNewTab`, `custom_form_name` | Inline action button (`partialDataSave`) |
+| [`json_data`](/docs/developer/field-types/json_data) | `field_name`, `label` | Hidden/structured JSON placeholder control |
+
+---
+
+## 4. Form-Level Keys (`FormSchema`)
+
+`FormComponent` har form object par ye top-level keys read karta hai:
+
+| Key | Type | Purpose |
+| :--- | :--- | :--- |
+| `name` / `form_name` / `label` | `String` | Form key aur header display title |
+| `type` / `form_view` / `child_form` | `String / Boolean` | Form layout mode & child-form indicator |
+| `details` | `Map` (`collection_name`, `bulk_update`, `class`) | Target MongoDB collection aur bulk-update mode |
+| `tableFields` | `[FormFieldsSchema]` | Form ke saare fields ki ordered list |
+| `tab_list_buttons` | `[FormFieldsSchema]` | Form footer action buttons & dropdowns |
+| `headerFields` | `[String]` | Header bar me dikhne wale summary fields |
+| `getLocation` | `Boolean` | Form load par browser geolocation fetch enable karta hai |
+| `api_params` / `api_params_criteria` / `call_back_field` | `String / [String]` | Initial form static data preload API config |

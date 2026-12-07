@@ -1,0 +1,58 @@
+---
+title: typeahead
+description: Implementation setup for live server-search autocomplete with chips, object lists, and linked form flows.
+---
+
+# `Type: typeahead`
+
+Large master lists (Customers, Items, Locations, Employees) ke liye live 250ms debounced search input.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `account`, `test_parameters`, `tags` | Control aur save key |
+| **Label** | e.g. `Customer Account` | Label |
+| **Type** | `typeahead` | Live server search autocomplete render karta hai |
+| **Datatype** | `object` \| `list_of_object` \| `chips` \| `text` | - `object`: Single record select + invalid free-text block<br/>- `list_of_object`: Multiple items `+` button se list me add hote hain<br/>- `chips`: Option select hote hi draggable chip ban jati hai<br/>- `text`: Suggestion se select karna zaroori hota hai |
+| **Api Params** | Search source (e.g. `customer_master`) | Typing par search query is source par jati hai |
+| **Api Params Criteria** | `["name;cnt;account"]` | Search filter rule (`;`-separated) |
+| **Add New Enabled** | `true` \| `false` | `+ Add New` aur Edit icon enable karta hai |
+| **Add New Form** | Target master form reference | `+ Add New` par khulne wala form |
+| **Add New Target Field** | e.g. `name` | User ne jo text type kiya wo naye form ke is field me pre-fill hota hai |
+| **Onchange Get Next Form** | `true` \| `false` | `object` variant me selection/edit par linked form modal kholta hai |
+| **Find Child Form** | `true` \| `false` | Linked child form automatically dhoondhta hai |
+| **Move Fields To New Form** | `["next_field#source.path"]` | `#`-separated fields jo current form se agle form me copy hoti hain |
+| **Item List Hover** | `true` \| `false` | `list_of_object` me `true` -> inline list; `false` -> hover overlay list |
+| **Draggable** | `true` \| `false` | Chips / list rows drag-drop se reorder kar sakte hain |
+| **Hide Delete In List** | `true` \| `false` | List items par delete (`×`) icon hide karta hai |
+| **Allow Duplicacy** | `true` \| `false` | Duplicate item warning off karta hai |
+| **Onchange Api Params** / **Onchange Call Back Field** / **Onchange Api Params Criteria** | Dependent config | Selection ke baad dependent dropdowns update karne ke liye |
+
+## 2. Multi-Part Rules Breakdown
+
+### A. **Api Params Criteria**: `"name;cnt;account"`
+- **Part 1:** Target record me jis field par search hogi (`name`).
+- **Part 2:** Search mode (`cnt` = contains / partial match).
+- **Part 3:** Current typeahead field ka code (`account`) jahan se typed text uthega.
+
+### B. **Move Fields To New Form**: `"add_assignments.resource_name#employee_name"`
+- **Part 1 (before `#`):** Agle khulne wale form ka target field path (`add_assignments.resource_name`).
+- **Part 2 (after `#`):** Current form ka source field path jahan se value copy hogi (`employee_name`).
+
+## 3. Example Configuration (Customer Search + Dependent Contact Dropdown)
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `typeahead` |
+| **Datatype** | `object` |
+| **Field Name** | `account` |
+| **Label** | `Customer Account` |
+| **Api Params** | `customer_master` |
+| **Api Params Criteria** | `["name;cnt;account"]` |
+| **Add New Enabled** | `true` |
+| **Add New Target Field** | `name` |
+| **Onchange Api Params** | `contact_master` |
+| **Onchange Call Back Field** | `contact_list` |
+| **Onchange Api Params Criteria** | `["lead._id;eq;account._id"]` |
+| **Is Mandatory** | `true` |

@@ -1,0 +1,63 @@
+---
+title: button
+description: Inline form action button and footer action button executing onclick APIReference — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "button"`
+
+Action button (`FormFieldComponent` -> `@case ('button')` for inline form buttons -> `partialDataSave`, aur `tab_list_buttons` footer buttons -> `take_action_on_click`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Button ID |
+| `field_name` | `String` | `"save"` / `"send_otp"` / `"preview"` | Button control identifier |
+| `label` | `String` | `"Save"` / `"Send Approval"` | Button display label |
+| `type` | `String` | `"button"` | Primary action button render karta hai |
+| `is_disabled` | `Boolean` | `true` \| `false` | Button disable state |
+| `iconName` | `String` | Material icon name (e.g. `"save"`) | Optional footer button icon |
+| `onclick` | `APIReference` | `{ api, payloads_fields, callback, action_name, close_form_on_success, success_msg, error_msg, templateType }` | Click par execute hone wala API/action config |
+| `show_if` / `disable_if` / `mandatory_if` | `String` | `"field#op#val"` | Conditional visibility/state (supported on both inline fields and `tab_list_buttons`) |
+| `openNewTab` / `custom_form_name` | `Boolean / String` | `true` / form key | Custom tab/form navigation options |
+
+## 2. `onclick` (`APIReference`) Breakdown
+
+| Key | Expected Values | Purpose |
+| :--- | :--- | :--- |
+| `api` | **`save`**, **`update`**, **`updateandnext`**, **`send_email`**, **`preview`**, **`download_report`**, **`download_pdf`**, **`public_download_report`**, **`reset`**, **`previous`**, **`cancel`**, **`close`**, **`add`**, **`delete_row`**, **`GSD_CALL`**, ya custom backend endpoint path (e.g. `"rest/send_otp"`) | Main action switch key (`take_action_on_click` / `partialDataSave`) |
+| `payloads_fields` | `["field1", "nested.field2"]` | Inline `partialDataSave` call me `getObjectValue()` se extract hone wale payload fields |
+| `action_name` | Form key string | Save success ke baad `checkOnSuccessAction()` ke through agla form kholta hai |
+| `close_form_on_success` | `true` \| `false` | Save response success par form/modal close karta hai |
+| `success_msg` / `error_msg` | Message string | Custom notification messages |
+
+## 3. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90045",
+  "field_name": "save_btn",
+  "label": "Save & Continue",
+  "type": "button",
+  "is_disabled": false,
+  "field_class": "col-lg-3",
+  "onclick": {
+    "api": "updateandnext",
+    "payloads_fields": [],
+    "callback": "",
+    "action_name": "next_step_form",
+    "close_form_on_success": false,
+    "success_msg": "Saved successfully",
+    "error_msg": "Failed to save",
+    "templateType": ""
+  }
+}
+```
+
+## 4. Methods Called & Internal Execution
+
+1. **Inline Form Button (`FormFieldComponent` `(click)` -> `FormComponent.partialDataSave(field.onclick, field)`):**
+   - `onclick.payloads_fields` ke har key ka value `getFormValue(true)` se utha kar `apiService.partialDataSave()` ya `GSD_CALL` execute karta hai.
+2. **Footer / Stepper Button (`form.component.html` `(click)` -> `FormComponent.take_action_on_click(action_button)`):**
+   - `save` / `update` / `updateandnext` / `send_email` -> `saveCall()` -> `getSavePayloadData()` -> `apiService.SaveFormData()` + `saveCallSubscribe()` -> `setSaveResponce()`.
+   - `preview`, `download_report`, `reset`, `previous`, `cancel`, `close`, `add` -> respective helper flows trigger karte hain.

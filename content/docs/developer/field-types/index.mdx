@@ -1,0 +1,36 @@
+---
+title: Field Types Type-Wise Reference
+description: Complete per-field.type technical specification — backend keys, expected values, multi-part delimiter formats, JSON examples, called methods, and runtime execution flow.
+---
+
+# Field Types (Type-Wise Technical Reference)
+
+Ye section har `field.type` ki **complete end-to-end specification** deta hai:
+- Kaun-kaun se backend JSON keys us type me use hote hain aur unme **exact kya value expected** hai.
+- Multi-part string values (`;`, `#`, `:`, `+`, `QTMP:`) ka **part-by-part breakdown** (`[0]`, `[1]`, `[2]`, `[3]`).
+- Complete realistic backend JSON example.
+- Angular me kaun-kaun se **methods call hote hain** (`FormCreationService`, `FormFieldComponent`, `FormComponent`, `FormControlService`, `FormValueService`, `CommonFunctionService`, `ApiCallService`, `CheckIfService`) aur unke andar step-by-step kya execute hota hai.
+
+---
+
+## Common Multi-Part Expression Formats (Quick Cheat Sheet)
+
+### 1. Criteria Array (`api_params_criteria` / `onchange_api_params_criteria` / `onClickApiParamsCriteria`)
+Format: `"field_path;operator;value_or_source_path;STATIC"` (`;` se split hota hai — `ApiCallService.getCriteriaList()`):
+- **Part 0 (`fName`):** Database/query field path (e.g. `"_id"`, `"country.name"`, `"status"`).
+- **Part 1 (`operator`):** Query operator (`"eq"`, `"neq"`, `"in"`, `"cnt"`, `"gte"`, `"lte"`).
+- **Part 2 (`fValue` / source):** Literal value (agar Part 3 `"STATIC"` ho) **ya** current form object se dot-path lookup (`commonFunctionService.getObjectValue(part2, object)`).
+- **Part 3 (optional `"STATIC"`):** `"STATIC"` hone par Part 2 literally use hota hai; warna dynamic form lookup hota hai. Note: resolved value blank ho to criterion skip ho jata hai.
+
+### 2. Conditional Expressions (`show_if` / `disable_if` / `mandatory_if` / `addNewButtonIf` / `disableRowIf`)
+Format: Multiple conditions `;` se join hoti hain (AND logic — `CheckIfService.showIf()`), aur har single condition `#` se split hoti hai (`CheckIfService.checkIfCondition()`):
+`"source_path#operator#expected_value#mode"`
+- **Part 0:** Form/selectedRow dot-path (e.g. `"order_type"`, `"billing.country"`) — ya literal value agar Part 3 `"STATIC"` ho.
+- **Part 1 (Operator):** `eq` / `equal`, `neq` / `notequal`, `in` (`:`-separated list), `nin` (`:`-separated list), `gte`, `lte`, `exists`, `notexist`.
+- **Part 2:** Expected value (e.g. `"APPROVED"`, `"A:B"` for `in`/`nin`), ya dynamic form field path agar Part 3 `"dynamic"` ho.
+- **Part 3 (optional):** `"dynamic"` (Part 2 ko `formValue` se resolve karta hai), `"STATIC"` (Part 0 ko literal manta hai), ya `show_if` me array child key name (list items iterate karke check karta hai).
+
+### 3. Field Auto-Populate (`listOfPopulatedFields` & `mergeMultiFieldsValues`)
+- **`listOfPopulatedFields`:** `"source_path:target_path"` (`:` se split -> `from: part[0]`, `to: part[1]`).
+- **`+` concatenation in `from`:** e.g. `"first_name+last_name+ "` — last token (`" "` ya `"/"`) separator hota hai jo pehle ke saare dot-paths ko join karta hai (`CommonFunctionService.mergeMultiFieldsValues()`).
+- **`moveFieldsToNewForm`:** `"target_field#source_path"` (`#` se split -> `part[0]` next form target key, `part[1]` current/parent form dot-path).

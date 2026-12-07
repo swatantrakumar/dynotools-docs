@@ -1,0 +1,48 @@
+---
+title: radio
+description: Radio button group supporting object arrays and key_value maps — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "radio"`
+
+Radio button option group (`FormFieldComponent` -> `@case ('radio')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"priority"` / `"sample_mode"` | `FormGroup` control key |
+| `label` | `String` | `"Priority"` | Section header (`isStepper ? rootField.label : field.label`) |
+| `type` | `String` | `"radio"` | Radio group render karta hai |
+| `ddn_field` | `String` | Static data key (e.g. `"priority_options"`) | `host.staticData[field.ddn_field]` options source |
+| `datatype` | `String` | `"key_value"` \| `"object"` \| `""` | - `"key_value"`: `{ key: value }` object par `keyvalue` pipe lagata hai aur `staticValue.key` store hota hai<br/>- Else: array items (`staticValue.name` ya primitive) loop karke full `staticValue` store hota hai |
+| `api_params` / `call_back_field` / `api_params_criteria` | `String / [String]` | Static options preload config | Form load par `staticData[ddn_field]` fetch karta hai |
+| `onchange_function` / `onchange_function_param` | `Boolean / String` | Calculation / rule trigger | Radio `(change)` par `inputOnChangeFunc` chalata hai |
+| `onchange_api_params` / `onchange_call_back_field` / `onchange_api_params_criteria` | `String / [String]` | Dependent refresh config | Radio `(change)` par `changeDropdown` / `checkFormFieldIfCondition` chalata hai |
+| `is_mandatory` / `is_disabled` | `Boolean` | `true` \| `false` | Required / disabled flags |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90017",
+  "field_name": "billing_mode",
+  "label": "Billing Mode",
+  "type": "radio",
+  "datatype": "key_value",
+  "ddn_field": "billing_mode_map",
+  "api_params": "QTMP:BILLING_MODES",
+  "call_back_field": "billing_mode_map",
+  "field_class": "col-lg-6",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **UI Selection (`FormFieldComponent`):**
+   - `isRadioChecked(staticValue)` current control value ko `optVal` (or `optVal._id` for objects) se compare karke `[checked]` sync rakhta hai.
+   - `(change)` par `host.inputOnChangeFunc(eventParent, field)` call hota hai -> `onchange_function_param` execute hota hai + `checkFormFieldIfCondition()` run hota hai.
+2. **Edit / Save:** `FormControlService` & `FormValueService` directly selected key/object/string ko patch aur save karte hain.

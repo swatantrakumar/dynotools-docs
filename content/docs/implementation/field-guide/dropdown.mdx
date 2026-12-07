@@ -1,0 +1,60 @@
+---
+title: dropdown
+description: Implementation setup for searchable single/multi-select dropdowns, cascading filters, auto-fill, and Quick Create.
+---
+
+# `Type: dropdown`
+
+Searchable dropdown selector — static lists, master objects, multi-select checkboxes, cascading child dropdowns, aur `+ Add New` sub-forms ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `country`, `branch` | Control aur save key |
+| **Label** | e.g. `Country` | Label |
+| **Type** | `dropdown` | Searchable dropdown render karta hai |
+| **Datatype** | `text` \| `object` \| `key_value` | - `text`: Plain string option save hoti hai<br/>- `object`: Full record object (ID + name) save hota hai<br/>- `key_value`: Key-label map se key save hoti hai |
+| **Ddn Field** | Bucket key string (e.g. `country_list`) | Is key ke andar aane wali options list dropdown me dikhti hai |
+| **Multi Select** | `true` \| `false` | `true` par multi-select checkboxes enable hote hain (`key_value` variant me kaam nahi karta) |
+| **Api Params** | Master source / query preset (e.g. `country_master` ya `QTMP:...`) | Form load par dropdown options fetch karne ke liye |
+| **Call Back Field** | Same as **Ddn Field** (e.g. `country_list`) | Jo data aaye wo isi bucket me store hota hai |
+| **Api Params Criteria** | `["status;eq;Active;STATIC"]` | Initial load filter rules (`;`-separated) |
+| **Onchange Api Params** | Child source / `QTMP:...` / `CLTFN:...` | Selection change hote hi child options ya calculation load karta hai |
+| **Onchange Call Back Field** | Child dropdown ka **Ddn Field** (e.g. `state_list`) | Child list is bucket me update hoti hai |
+| **Onchange Api Params Criteria** | `["country._id;eq;country._id"]` | Selected value ke hisaab se child filter (`;`-separated) |
+| **Add New Enabled** | `true` \| `false` | Dropdown me `+ Add New` option add karta hai |
+| **Add New Form** | Target form reference | `+ Add New` par khulne wala form |
+| **Do Not Auto Trigger On Edit** | `true` \| `false` | Edit screen khulte waqt cascade API ko auto-run hone se rokta hai |
+| **Reset Form After Qtmp** | `true` \| `false` | Auto-fill response aane se pehle purani form values clear karta hai |
+
+## 2. Multi-Part Filter Rules Breakdown (**Api Params Criteria** / **Onchange Api Params Criteria**)
+
+Example 1: `"status;eq;Active;STATIC"`
+- **Part 1:** Filter target field (`status`)
+- **Part 2:** Operator (`eq`, `neq`, `in`, `cnt`)
+- **Part 3:** Fixed value (`Active`) kyunki Part 4 `STATIC` hai
+- **Part 4:** `STATIC`
+
+Example 2: `"country._id;eq;country._id"`
+- **Part 1:** Child record me match karne wala field (`country._id`)
+- **Part 2:** Operator (`eq`)
+- **Part 3:** Current form ka field path (`country._id`) — Part 4 blank hone par ye value live selected option se uthai jati hai!
+
+## 3. Example Configuration (Country -> State Cascading Dropdown)
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `dropdown` |
+| **Datatype** | `object` |
+| **Field Name** | `country` |
+| **Label** | `Country` |
+| **Ddn Field** | `country_list` |
+| **Api Params** | `country_master` |
+| **Call Back Field** | `country_list` |
+| **Api Params Criteria** | `["status;eq;A;STATIC"]` |
+| **Onchange Api Params** | `state_master` |
+| **Onchange Call Back Field** | `state_list` |
+| **Onchange Api Params Criteria** | `["country._id;eq;country._id"]` |
+| **Add New Enabled** | `true` |
+| **Is Mandatory** | `true` |

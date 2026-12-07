@@ -1,0 +1,55 @@
+---
+title: Form Field Setup Guide
+description: Choosing the right DynoTools Type, Datatype, and container layout during client implementation.
+---
+
+# Form Field Configuration (Implementation Guide)
+
+Client requirements ke hisaab se har screen par sahi **Type** aur **Datatype** choose karne ke liye is guide ka use karein. Har field ki complete detail aur multi-part values dekhne ke liye [Field Setup (Type-Wise)](/docs/implementation/field-guide) dekhein.
+
+## 1. Basic Input Fields Kaise Choose Karein?
+
+| Business Requirement | Set **Type** | **Datatype** / Key Setting |
+| :--- | :--- | :--- |
+| Normal text box | `text` | `text` (har word capital karne ke liye `first_cap`) |
+| Password with eye toggle | `password` | Default (Optional **Min Length** / **Max Length**) |
+| Email validation ke saath | `email` | Built-in email validation automatically lagti hai |
+| GST number validation | `gst_number` | 15-digit GST format & checksum validation active hota hai |
+| PO / Reference ID | `po_number` | Alphanumeric + single hyphen format enforce hota hai |
+| Numeric value (decimal/calc) | `number` | `text` ya empty (typing par calculations trigger hoti hain) |
+| Strict digits / fixed length | `number` | `numberOnly` + **Min Length** / **Max Length** (mask ke liye **Datatype** `mask` + **Mask**) |
+| Phone / Mobile | `mobile` | **Mask** aur max 20 characters |
+| Date selection | `date` | `object` variant me **Etc Fields** (**Min Date** / **Max Date**) aur **Date Format** |
+| Start–End date range | `daterange` | Start aur End date picker pair |
+| Time picker | `time` | **Time Format**: `"24"` ya `"12"` |
+| Multi-line remarks | `textarea` | Notes aur address details ke liye |
+| Color picker + Hex text | `input_with_color` | 7-char hex code aur color swatch auto-sync rehte hain |
+| Google Maps address search | `gmap` / `gmapview` | Places autocomplete + Fullscreen map picker |
+
+---
+
+## 2. Multiple Entries & Container Sections
+
+Jab ek record ke andar multiple rows ya grouped fields add karne hon, tab in container types ka use karein:
+
+- **`list_of_fields`** — Entry/Entries tabs aur inline table ke saath repeating line items (jaise Order Items, Sample Details, Test Parameters).
+  - Agar line-item add karne ke baad kuch common fields (jaise Category ya Date) clear nahi karne hon, to parent aur child dono par **Do Not Refresh On Add** enable karein.
+  - Agar popup form ke through line item add karna ho, to **Datatype** me `list_of_object_with_popup` aur **Form** reference select karein.
+  - Duplicate rows rokne ke liye **Primary Key For List** ya **Primary Key Criteria** configure karein (aur bypass ke liye **Allow Duplicacy**); initial rows button se load karne ke liye **On Click Load Data** + **On Click Api Params** set karein.
+- **`group_of_fields`** — Visual section grouping jisme child fields ek group ke andar save hote hain (**Show If** se poora section hide/show ho sakta hai).
+- **`stepper`** — Multi-step wizard form (`Back`, `Next`, aur last step par submit buttons; har step ek **List Of Fields** group hota hai).
+- **`grid_selection` / `grid_selection_vertical`** — Modal grid khol kar multiple rows select karne ya `grid_review` **Datatype** me parameters review karne ke liye.
+  - Main settings: **Grid**, **Grid Columns**, **Single Select Grid**, **Matching Fields For Grid Selection**, **Grid Modal Filter Required**, **Data Filter Criteria**, **Draggable**, **Hide Delete In List**, **Add New Enabled**, **Add New Button If**, aur button labels ke liye **Add New Button Property** / **Select Button Property** / **Review Button Property**.
+- **`tabular_data_selector`** — Side-by-side table (**Ddn Field** + **Grid Columns**) jisme right table se checkboxes (`Select All` / individual) tick karke left table me select kiye jate hain (**Disable Row If** se locked rows control hoti hain).
+- **`drag_drop`** — Do columns ke beech items drag-and-drop karke assign karne ke liye (**Ddn Field** + **Grid Columns**).
+
+---
+
+## 3. Lists, Files & Rich Content
+
+- **`list_of_string`** — Multiple text tags/values store karne ke liye:
+  - **Datatype** `chips` / `chips_with_mask`: Enter ya Comma press karne par chip ban jati hai.
+  - Default mode: Input ke saath `+` Add / Update button aur **Item List Hover** (inline vs hover list), Edit/Delete, **Draggable**, aur **Hide Delete In List** options milti hain.
+- **`file` / `file_for_s3` / `input_with_uploadfile`** — Document upload modal kholne, uploaded files table me dekhne, aur download/delete karne ke liye (**Max File Size**, **Public File**, **Bulk Download**).
+- **`html` / `mini-html` / `html_editor` / `html_view` / `info_html`** — Rich text editing (**Print In Preview**) aur **Ddn Field** ke through read-only HTML preview ke liye.
+- **`step_progress_bar`** — Status steps (`complete`, `progress`, `hold`, `cancel`, `pending`) aur refresh button (**Ddn Field**, **Api Params**) dikhane ke liye.

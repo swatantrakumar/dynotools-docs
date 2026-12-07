@@ -1,0 +1,43 @@
+---
+title: daterange
+description: Nested start/end date range picker group — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "daterange"`
+
+Start & End date range picker (`FormFieldComponent` -> `@case ('daterange')`), jisme ek nested `FormGroup` ke andar 2 `<app-dyno-date>` controls (`start` aur `end`) hote hain.
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"validity_period"` / `"date_range"` | Nested `FormGroup` name (`{ start, end }`) |
+| `label` | `String` | `"Validity Period"` | Always-floating label |
+| `type` | `String` | `"daterange"` | Nested `{ start, end }` `<app-dyno-date>` render karta hai |
+| `is_mandatory` | `Boolean` | `true` \| `false` | Red `*` indicator |
+| `is_disabled` | `Boolean` | `true` \| `false` | Range controls disable state |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90011",
+  "field_name": "contract_period",
+  "label": "Contract Period",
+  "type": "daterange",
+  "field_class": "col-lg-6",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):**
+   - `date_range` object me `start` aur `end` do `UntypedFormControl` create karke `createFormControl(..., "group")` se `[formGroupName]="field.field_name"` banata hai.
+2. **UI (`FormFieldComponent`):**
+   - `[formGroupName]="field.field_name"` ke andar `<app-dyno-date formControlName="start">` aur `<app-dyno-date formControlName="end">`; `hasRangeValue()` floating label check karta hai.
+3. **Edit / Save (`FormControlService` & `FormValueService`):**
+   - Edit me `object.start` aur `object.end` child controls par set hote hain.
+   - Save payload me `{ start: <Date>, end: <Date> }` object jata hai (grid filter me `gte` / `lte` criteria me use hota hai).

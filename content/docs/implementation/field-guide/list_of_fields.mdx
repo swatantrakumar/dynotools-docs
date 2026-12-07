@@ -1,0 +1,43 @@
+---
+title: list_of_fields
+description: Implementation setup for repeating line-item sections, Entry/Entries tabs, key-value pairs, and popup row forms.
+---
+
+# `Type: list_of_fields`
+
+Repeating line items (jaise Order Items, Sample Details, Test Parameters, ya Key-Value settings) ke liye Entry/Entries tabs aur inline table section.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `order_items`, `custom_attributes` | Array of row objects (ya `key_value` map) isi key par save hota hai |
+| **Label** | e.g. `Order Items` | Section header |
+| **Type** | `list_of_fields` | Repeating section render karta hai |
+| **Datatype** | `""` \| `key_value` \| `list_of_object_with_popup` | - Empty / default: Entry/Entries tabs + inline table<br/>- `key_value`: `{ key: value }` pairs map me save hote hain<br/>- `list_of_object_with_popup`: Add click par **Form** popup khulta hai |
+| **List Of Fields** | Array of child field configs | Entry form ke andar dikhne wale fields aur table columns |
+| **Form** | Form reference | Popup mode (`list_of_object_with_popup`) me khulne wala form |
+| **Do Not Refresh On Add** | `true` \| `false` | Parent & un specific child fields par `true` set karein jinhe row add ke baad clear nahi karna |
+| **Primary Key For List** *(on child field)* | `true` \| `false` | Child field par `true` karne se duplicate value wali row add nahi hogi |
+| **Primary Key Criteria** *(on child field)* | `["upper_limit#gte"]` | `#`-separated range/duplicate check against existing rows |
+| **Allow Duplicacy** | `true` \| `false` | Duplicate checks bypass karta hai |
+| **On Click Load Data** | `true` \| `false` | Section header me `"Load Data"` button dikhata hai |
+| **On Click Api Params** / **On Click Call Back Field** / **On Click Api Params Criteria** | API source & `;`-filters | `"Load Data"` button dabane par pre-filled rows load karta hai |
+| **Scroll** | `true` \| `false` | `false` par table scroll height cap hoti hai |
+
+## 2. Multi-Part Breakdown (**Primary Key Criteria** on Child Field)
+
+Example on child field `lower_limit`: `["upper_limit#lte"]`
+- **Part 1 (before `#`):** Pehle se added rows me jis field se compare karna hai (`upper_limit`).
+- **Part 2 (after `#`):** Operator (`eq`, `lte`, `gte`) — system incoming value ko compare karke duplicate/range error dikhata hai.
+
+## 3. Example Configuration (Order Items with Retained Category)
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `list_of_fields` |
+| **Field Name** | `order_items` |
+| **Label** | `Order Items` |
+| **Do Not Refresh On Add** | `true` |
+| **Is Mandatory** | `true` |
+| **List Of Fields** | 1. `item_name` (`text`, **Primary Key For List**: `true`, **Is Mandatory**: `true`)<br/>2. `category` (`text`, **Do Not Refresh On Add**: `true`)<br/>3. `qty` (`number`, **Is Mandatory**: `true`) |

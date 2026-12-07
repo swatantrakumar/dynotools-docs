@@ -1,0 +1,32 @@
+---
+title: input_with_uploadfile
+description: Implementation setup for compact filename display input with inline upload icon button.
+---
+
+# `Type: input_with_uploadfile`
+
+Jab form me badi file table ki jagah ek compact text box (jo attached file ka naam dikhaye) aur side me upload icon chahiye ho.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `calibration_cert` | Attached files list isi key par save hoti hai |
+| **Label** | e.g. `Calibration Certificate` | Floating label |
+| **Placeholder** | e.g. `Attach PDF or Image` | Placeholder |
+| **Type** | `input_with_uploadfile` | Compact filename box + upload icon button |
+| **Max File Size** / **Public File** / **Is Mandatory** | `5`, `false`, `true` | Upload constraints |
+
+> Text box automatically read-only rehta hai taaki user sirf upload icon se valid file attach kare. Hover karne par attached filenames ka tooltip dikhta hai.
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `input_with_uploadfile` |
+| **Field Name** | `calibration_cert` |
+| **Label** | `Calibration Certificate` |
+| **Placeholder** | `Upload PDF or Image` |
+| **Max File Size** | `5` |
+| **Is Mandatory** | `true` |
+| **Field Class** | `col-lg-6` |

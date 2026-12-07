@@ -1,0 +1,34 @@
+---
+title: Developer Guide Overview
+description: Angular dynamic form architecture, component hierarchy, custom CVA controls, and event flow in DynoTools.
+---
+
+# DynoTools Developer Guide
+
+Ye section **developers** ke liye hai — jisme Angular codebase (`dynotools-client` + `client-core-services`) ke andar dynamic forms, inputs, event bindings, aur internal method execution flow ki complete technical mapping hai.
+
+## Form Component Architecture
+
+DynoTools ka form engine mainly 2 main components aur 4 custom `ControlValueAccessor` (CVA) sub-controls par chalta hai:
+
+| Component | Path | Responsibility |
+| :--- | :--- | :--- |
+| **`FormComponent`** | `dynotools-client/src/app/dyno-tools/common-form-component/form/` | Tabs, container fields (`list_of_fields`, `group_of_fields`, `grid_selection`, `stepper`, `tree_view`, `gmap`, `pdf_view`), footer buttons/dropdowns, aur saare core action methods host karta hai. |
+| **`FormFieldComponent`** | `dynotools-client/src/app/dyno-tools/common-form-component/form-field/` | Saare leaf inputs render karta hai (`contextMode`: `'root'`, `'group'`, `'stepper'`) aur har UI event ko `host` (`FormComponent`) par dispatch karta hai. |
+| **`DynoSelectComponent`** | `dyno-select/` (`app-dyno-form-select`) | Custom CDK overlay searchable dropdown, multi-select, `-- Clear --`, inline `Tree View` link, aur `+ Add New`. |
+| **`DynoDateComponent`** | `dyno-date/` (`app-dyno-date`) | Custom calendar picker + strict `DD/MM/YYYY` manual typing input (`dateChange` event). |
+| **`DynoTypeaheadComponent`** | `dyno-typeahead/` (`app-dyno-form-typeahead`) | Live autocomplete input with chips mode, `list_of_object` hover/inline list, `+ Add New`, aur Edit action. |
+| **`DynoStepperComponent`** | `dyno-stepper/` (`app-dyno-stepper`) | Multi-step wizard wrapper jisme per-step controls aur `Back`/`Next`/Submit buttons hote hain. |
+
+## Important Design Note
+
+`FormComponent` reactive form controls par koi global `.valueChanges` subscription nahi lagata — **saare side effects** (dependent API calls, calculations, `show_if`/`disable_if` checks, auto-fill, aur `+ Add New` modals) seedhe template events (`(change)`, `(keyup)`, `(selectionChange)`, `(dateChange)`, `(optionSelected)`, `(click)`) ke through trigger hote hain.
+
+---
+
+## Developer Reference Pages
+
+- [Form Inputs & Events Mapping](/docs/developer/form-inputs-events) — Har input type aur uske sabhi event triggers ki complete table.
+- [Form Methods Deep Dive](/docs/developer/form-methods-reference) — `setValue`, `inputOnChangeFunc`, `updateData`, `changeDropdown`, `checkFormFieldIfCondition`, aur baaki sabhi methods ka step-by-step flow.
+- [Backend Field Keys Schema](/docs/developer/backend-field-keys) — Backend se aane wali type-wise field keys aur metadata properties ka reference.
+- [Field Types (Type-Wise Reference)](/docs/developer/field-types) — Har `field.type` ki alag deep-dive documentation (backend keys, exact expected values, multi-part formats, JSON example, aur called methods).

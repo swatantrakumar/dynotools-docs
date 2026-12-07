@@ -1,0 +1,50 @@
+---
+title: gst_number
+description: Indian GSTIN input with async checksum validation and change trigger — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "gst_number"`
+
+15-character Indian GSTIN input (`FormFieldComponent` -> `@case ('gst_number')`) with async pattern + checksum validator (`CustomvalidationService.isValidGSTNumber`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"gst_no"` / `"gst_number"` | `FormGroup` control key |
+| `label` | `String` | `"GST Number"` | Label |
+| `placeholder` | `String` | `"Enter 15-digit GSTIN"` | Placeholder |
+| `type` | `String` | `"gst_number"` | Async GST validator & root `(change)` trigger lagata hai |
+| `is_mandatory` | `Boolean` | `true` \| `false` | `Validators.required` |
+| `is_disabled` | `Boolean` | `true` \| `false` | Control disable state |
+| `onchange_api_params` | `String` | Optional API / `QTMP:...` | Agar GST change par extra data fetch karna ho |
+| `onchange_call_back_field` | `String` | Target callback key (e.g. `"FORM_GROUP"`) | Dependent auto-fill key |
+| `onchange_api_params_criteria` | `[String]` | `["gstin;eq;gst_no"]` | `;`-separated criteria |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90004",
+  "field_name": "gst_no",
+  "label": "GST Number",
+  "placeholder": "27AABCU9603R1ZM",
+  "type": "gst_number",
+  "field_class": "col-lg-6",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.createFormControl`):**
+   - `case "gst_number"`: `this.customvalidationService.isValidGSTNumber.bind(this.customvalidationService)` async validator ke roop me attach hota hai.
+2. **Async Validation (`CustomvalidationService.isValidGSTNumber`):**
+   - 1000ms debounce ke baad check karta hai: empty ya `"NA"` ho to valid (`null`); length `!== 15` ho to `{ invalidGSTNumber: true }`.
+   - Regex `/^[0-9]{2}[A-Z]{4}[A-Z0-9]{1}[0-9]{4}[A-Z]{1}[1-9]{1}[A-Z]{1}[A-Z0-9]{1}$/` aur 15th check digit (`calcCheckSum`) verify karta hai.
+   - Valid hone par `dataShareService.setValidationCondition({ name: "gst_number", value })` emit karta hai; invalid hone par `{ name: "invalid" }` emit karta hai.
+3. **UI Change (`FormFieldComponent` -> `FormComponent`):**
+   - Root mode me `(change)="host.setValue('', field, false)"` call hota hai, jo `onchange_api_params` / `onchange_function` aur `checkFormFieldIfCondition()` run karta hai.
+   - Constructor me `dataShareService.checkValidation` subscription matching `gst_number` field par `dinamicApiCall(element, data.value)` trigger kar sakta hai.

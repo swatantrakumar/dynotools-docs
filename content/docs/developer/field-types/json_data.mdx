@@ -1,0 +1,34 @@
+---
+title: json_data
+description: Hidden structured JSON payload holder control — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "json_data"`
+
+Invisible/hidden JSON payload carrier (`FormFieldComponent` -> `@case ('json_data') { <div></div> }`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Field ID |
+| `field_name` | `String` | `"metadata_json"` / `"raw_payload"` | `FormGroup` control key jo form payload ke andar JSON value carry karta hai |
+| `label` | `String` | `"Metadata JSON"` | Template reference label |
+| `type` | `String` | `"json_data"` | Empty `<div></div>` render karta hai (UI par visible nahi hota) |
+| `defaultValue` | `String` | Default value | Optional initial value |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90046",
+  "field_name": "extra_metadata",
+  "label": "Extra Metadata",
+  "type": "json_data",
+  "field_class": "d-none"
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+- `FormCreationService`: `UntypedFormControl` create karta hai taaki `updateDataOnFormField()` / `COMPLETE_OBJECT` / `FORM_FIELDS` ke through JSON object/string store ho sake aur `FormValueService.getFormValue()` ke saath backend par wapas save ho sake.

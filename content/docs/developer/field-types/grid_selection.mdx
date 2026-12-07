@@ -1,0 +1,81 @@
+---
+title: grid_selection
+description: Modal grid row picker with inline selected table, review mode, add-new modal, and drag-drop — backend keys, multi-part formats, JSON example, and method lifecycle.
+---
+
+# `type: "grid_selection"`
+
+Modal grid picker + inline selected-rows table (`FormComponent` -> `form.component.html` `@case ('grid_selection')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Section & button ID |
+| `field_name` | `String` | `"parameter_array"` / `"selected_items"` | `custmizedFormValue[field_name]` array key |
+| `label` | `String` | `"Test Parameters"` | Header title + selected count `(N)` |
+| `type` | `String` | `"grid_selection"` | Grid picker + inline table render karta hai |
+| `datatype` | `String` | `""` \| `"grid_review"` | `"grid_review"` hone par Select icon ki jagah **Review** icon (`reviewParameters()`) dikhta hai |
+| `grid` | `Reference` | `{ "_id": "...", "name": "parameter_grid" }` | `grid-selection-modal` me khulne wale grid template ka reference |
+| `gridColumns` | `[GridFieldsSchema]` | Array of column configs (`{ field_name, label, type, display, width, field_class, is_mandatory, wrap, hideCopy }`) | Inline table headers/cells + mandatory column checks (`gridSelectionMendetoryList`) |
+| `single_select_grid` | `Boolean` | `true` \| `false` | Modal grid me sirf 1 row select karne deta hai |
+| `grid_header_button` | `Boolean` | `true` \| `false` | Modal header buttons control |
+| `grid_selection_button_label` | `String` | Custom modal button label | Modal confirm button text |
+| `grid_modal_filter_required` | `Boolean` | `true` \| `false` | Modal kholne se pehle filter criteria enforce karta hai |
+| `matching_fields_for_grid_selection` | `[String]` | `["parameter._id", "method._id"]` | Composite match keys jo incoming vs existing selected rows match karne me use hoti hain (`getCorrectIndex`) |
+| `dataFilterCriteria` | `[String]` | `["department._id;eq;department._id"]` | `;`-separated filter criteria jo modal grid open par pass hota hai |
+| `add_new_enabled` | `Boolean` | `true` \| `false` | Inline `+` (`addListOfFields`) aur row edit/delete buttons enable karta hai |
+| `addNewButtonIf` | `String` | `"status#neq#APPROVED"` | `#`-separated `show_if` rule jo `+` button (`tableField['showButton']`) show/hide karta hai |
+| `addNewButtonProperty` / `selectButtonProperty` / `reviewButtonProperty` | `FieldProperty` | `{ "toolTip": "Add Custom Parameter", "label": "..." }` | Icon button hover tooltips / labels |
+| `draggable` | `Boolean` | `true` \| `false` | Selected rows table par `cdkDrag` reorder enable karta hai |
+| `hideDeleteInList` | `Boolean` | `true` \| `false` | Row delete button hide karta hai |
+| `onchange_function` / `onchange_function_param` | `Boolean / String` | e.g. `"calculateQquoteAmount"`, `"calculate_quotation"`, `"calculation_of_script_for_tds"` | Modal selection return (`gridSelectionResponce`) par calculation / QTMP run karta hai |
+| `colorCriteria` | `[GridColorSettings]` | Color rules | Row `background-color` highlighting |
+| `scroll` | `Boolean` | `true` \| `false` | `false` hone par `.maxheightdata` scroll cap lagta hai |
+
+## 2. Multi-Part Key Formats
+
+- **`addNewButtonIf`:** Same `#` format as `show_if` (`"field_path#operator#value"`), evaluated by `FormCreationService.checkGridSelectionButtonCondition()`.
+- **`matching_fields_for_grid_selection`:** Dot-paths array (`["param._id", "equipment._id"]`) — `CommonFunctionService.getMatchingInList()` sabhi paths compare karke exact row match karta hai.
+- **`dataFilterCriteria`:** `;`-separated query criteria (`"fName;operator;sourcePath;STATIC"`).
+
+## 3. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90027",
+  "field_name": "quotation_param_methods",
+  "label": "Parameters & Methods",
+  "type": "grid_selection",
+  "datatype": "",
+  "grid": {
+    "_id": "65f1a2b3c4d5e6f7a8b98801",
+    "name": "parameter_master_grid"
+  },
+  "gridColumns": [
+    { "field_name": "parameter", "label": "Parameter", "type": "text", "display": true },
+    { "field_name": "method", "label": "Method", "type": "text", "display": true },
+    { "field_name": "qty", "label": "Qty", "type": "number", "display": true, "is_mandatory": true }
+  ],
+  "matching_fields_for_grid_selection": ["parameter._id", "method._id"],
+  "add_new_enabled": true,
+  "addNewButtonIf": "status#neq#APPROVED",
+  "draggable": true,
+  "onchange_function": true,
+  "onchange_function_param": "calculate_quotation",
+  "field_class": "col-lg-12",
+  "is_mandatory": true
+}
+```
+
+## 4. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):**
+   - `gridColumns` me `is_mandatory: true` columns ko `gridSelectionMendetoryList` me collect karta hai.
+   - `addNewButtonIf` ko `buttonIfList` me register karta hai aur `showGridData[field_name] = true` set karta hai.
+2. **Select / Review / Add (`FormComponent`):**
+   - Select icon -> `setValue('', tableField, false)` -> `gridCommonFunctionService.getGridSelectedData()` -> `modalService.open('grid-selection-modal', gridModalData)`.
+   - Review icon (`grid_review`) -> `reviewParameters(tableField, custmizedFormValue[field_name])` -> `responceData(data)` updates `custmizedFormValue`.
+   - Modal return -> `gridSelectionResponce(responce)` `customEntryData` merge karke `onchange_function_param` calculations aur `modifyCustmizedValue(fieldName)` run karta hai.
+   - Inline table search (`gridSelectionSearch`), column menu (`app-grid-column-action-menu`), row edit (`updateListofFields`), delete (`openModal('confirm-modal', ...)`), cell click (`showListOfFieldData`), copy (`copyText`).
+3. **Save Payload:** `custmizedFormValue[field_name]` array `FormValueService` ke through save hota hai aur `gridSelectionMendetoryList` mandatory column values validate karta hai.

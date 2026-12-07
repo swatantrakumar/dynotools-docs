@@ -1,0 +1,52 @@
+---
+title: file
+description: Document upload button and attached files table — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "file"`
+
+Document upload button + attached files table (`FormFieldComponent` -> `@default` `@if (field.type == 'file' || field.type == 'file_for_s3')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"attachments"` / `"documents"` | `dataListForUpload[field_name]` aur saved files array key |
+| `label` | `String` | `"Upload Documents"` | Upload button text |
+| `type` | `String` | `"file"` | Upload button + files table (`Name`, `Type`, `Action`) render karta hai |
+| `maxFileSize` | `Number` | Size limit in MB/KB (e.g. `5`) | Upload modal me max file size validation |
+| `publicFile` | `Boolean` | `true` \| `false` | Public download/access flag (`default: false`) |
+| `bulk_download` | `Boolean` | `true` \| `false` | Multiple files bulk download support |
+| `is_mandatory` | `Boolean` | `true` \| `false` | File upload mandatory check (`checkDublicateOnForm` / `sanitizeObject`) |
+| `is_disabled` | `Boolean` | `true` \| `false` | Upload button disable karta hai |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90031",
+  "field_name": "supporting_documents",
+  "label": "Supporting Documents",
+  "type": "file",
+  "maxFileSize": 10,
+  "publicFile": false,
+  "bulk_download": true,
+  "field_class": "col-lg-12",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Upload Modal (`FormFieldComponent` -> `FormComponent.uploadModal` -> `FormFileHelper.openUploadModal`):**
+   - `field['parentIndex']`, `field['curIndex']` attach karta hai, `dataListForUpload` se existing files nikal kar `commonFunctionService.openFileUpload(field, 'file-upload-modal', ...)` open karta hai.
+   - Upload complete par `FormComponent.fileUploadResponce(response)` -> `fileHandlerService.updateFileUploadResponce()` `dataListForUpload` aur `templateForm` update karta hai + `markUiForCheck()`.
+2. **Download & Delete (`FormFileHelper` & `FormComponent`):**
+   - Download (`file.rollName`) -> `host.downloadFile(file)` -> `fileHelper.triggerFileDownload(file)` -> `commonFunctionService.downloadFile(file)`.
+   - Download bytes (`isRoot && file.fileName`) -> `host.downloadFileWithBytes(file)` -> `fileHelper.downloadFileWithBytes()`.
+   - Delete: Stepper mode me `host.removeAttachedDataFromList(rootField, field, idx)`; root/group me `host.openModal('confirm-modal', ...)` -> `alertResponce(true)`.
+3. **Edit & Save (`FormControlService` & `FormValueService`):**
+   - Edit me `dataListForUpload[fieldName]` populate hota hai aur `modifyFileSetValue(object)` string summary control me set hoti hai.
+   - Save me `fileHandlerService.modifyUploadFiles(dataListForUpload[key])` clean file metadata array payload me bhejta hai.

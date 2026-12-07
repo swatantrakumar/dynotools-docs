@@ -1,0 +1,39 @@
+---
+title: step_progress_bar
+description: Implementation setup for live workflow status progress bars with refresh button.
+---
+
+# `Type: step_progress_bar`
+
+Order, Sample, ya Approval kis stage par hai ye color-coded progress bar aur Refresh button ke saath dikhane ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `sample_progress` | Unique identifier |
+| **Label** | e.g. `Sample Progress` | Header title |
+| **Type** | `step_progress_bar` | Horizontal status bar + Refresh button render karta hai |
+| **Ddn Field** | e.g. `sample_progress_steps` | Steps array bucket |
+| **Api Params** / **Call Back Field** / **Api Params Criteria** | e.g. `QTMP:SAMPLE_PROGRESS`, `sample_progress_steps`, `["_id;eq;_id"]` | Live stages fetch karne ke liye (Refresh click par bhi yahi chalta hai) |
+
+### Supported Stage Status Colors
+Server se aane wale har step ka status inme se ek hona chahiye:
+- `complete` (Green completed)
+- `progress` (Active blue)
+- `hold` (Hold amber)
+- `cancel` (Cancelled red)
+- `pending` (Default grey)
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `step_progress_bar` |
+| **Field Name** | `sample_progress` |
+| **Label** | `Sample Progress` |
+| **Ddn Field** | `sample_progress_steps` |
+| **Api Params** | `QTMP:SAMPLE_PROGRESS` |
+| **Call Back Field** | `sample_progress_steps` |
+| **Api Params Criteria** | `["_id;eq;_id"]` |
+| **Field Class** | `col-lg-12` |

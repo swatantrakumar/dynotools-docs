@@ -1,0 +1,87 @@
+---
+title: typeahead
+description: 250ms debounced live-search autocomplete supporting object, list_of_object, chips, and validated text — backend keys, multi-part formats, JSON example, and method lifecycle.
+---
+
+# `type: "typeahead"`
+
+Live server-search autocomplete field (`FormFieldComponent` -> `@case ('typeahead')` -> `<app-dyno-form-typeahead>`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"account"` / `"test_parameters"` / `"tags"` | `FormGroup` control key (ya `custmizedFormValue[field_name]` key for `list_of_object`/`chips`) |
+| `label` | `String` | `"Customer"` | Floating label |
+| `type` | `String` | `"typeahead"` | `<app-dyno-form-typeahead>` render karta hai |
+| `datatype` | `String` | `"object"` \| `"list_of_object"` \| `"chips"` \| `"text"` | - `"object"`: single `{ _id, name }` selection + async `isValidData` validator<br/>- `"list_of_object"`: `+` button se multiple items array me add hote hain (inline/hover list)<br/>- `"chips"`: option select par direct chip array me add hota hai<br/>- `"text"`: free text typed hone par `validDataText` error rehta hai jab tak option select na ho |
+| `api_params` | `String` | Collection name / `"QTMP:..."` | Debounced search endpoint (`callTypeaheadData`) |
+| `api_params_criteria` | `[String]` | `["name;cnt;account"]` | `;`-separated criteria (note: `typeahead` initial form load par skip hota hai aur sirf keyup par fetch hota hai) |
+| `data_template` | `String` | Template key | Payload `data_template` |
+| `add_new_enabled` | `Boolean` | `true` \| `false` | `+ Add New` action aur Edit icon enable karta hai |
+| `add_new_form` | `Reference` | `{ "_id": "...", "name": "..." }` | Linked master creation form |
+| `add_new_target_field` | `String` | `"name"` | Typed search text naye form ke is field me pre-fill hota hai |
+| `onchange_get_next_form` | `Boolean` | `true` \| `false` | `datatype: "object"` select/edit par linked record fetch karke next form open karta hai |
+| `find_child_form` | `Boolean` | `true` \| `false` | `multipleFormService.storeFormDetails()` me `scheduled_task_form` criteria lookup enable karta hai |
+| `moveFieldsToNewForm` | `[String]` | `["target_field#source.path"]` | `#`-separated mappings jo current form se next form me copy hoti hain |
+| `itemListHover` | `Boolean` | `true` \| `false` | `true` -> inline list panel; `false` -> hover CDK overlay list (`list_of_object`) |
+| `draggable` | `Boolean` | `true` \| `false` | `chips` / `list_of_object` items drag-drop reorder enable karta hai |
+| `hideDeleteInList` | `Boolean` | `true` \| `false` | List items par delete (`×`) icon hide karta hai |
+| `allowDuplicacy` | `Boolean` | `true` \| `false` | Duplicate item check bypass karta hai |
+| `onchange_api_params` / `onchange_call_back_field` / `onchange_api_params_criteria` | `String / [String]` | Dependent refresh config | Option selection ke baad `changeDropdown()` trigger karta hai |
+
+## 2. Multi-Part Key Formats
+
+### A. `moveFieldsToNewForm`
+Format: `["add_assignments.resource_name#employee_name"]` (`#` se 2 parts):
+- **Part 0:** Next form me target field key (`add_assignments.resource_name`).
+- **Part 1:** Current / parent `multipleFormCollection` data me source dot-path (`employee_name`).
+
+### B. `api_params_criteria`
+Format: `["name;cnt;customer"]` (`;` se 3–4 parts) — typed string ko `name` contains (`cnt`) query ke roop me server par bhejta hai.
+
+## 3. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90016",
+  "field_name": "account",
+  "label": "Customer Account",
+  "type": "typeahead",
+  "datatype": "object",
+  "api_params": "customer_master",
+  "api_params_criteria": ["name;cnt;account"],
+  "add_new_enabled": true,
+  "add_new_form": {
+    "_id": "65f1a2b3c4d5e6f7a8b99902",
+    "name": "customer_form"
+  },
+  "add_new_target_field": "name",
+  "onchange_get_next_form": false,
+  "onchange_api_params": "contact_master",
+  "onchange_call_back_field": "contact_list",
+  "onchange_api_params_criteria": ["lead._id;eq;account._id"],
+  "field_class": "col-lg-6",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 4. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.createFormControl`):**
+   - `datatype === 'object'` par `customvalidationService.isValidData` async validator lagta hai (sirf blank ya `typeof === 'object'` allow karta hai; raw string par `{ invaliData: true }`).
+   - `datatype === 'list_of_object'` par `tempVal[addButtonKey] = true` initialize hota hai.
+2. **Typing & Debounced Search (`FormFieldComponent` `(searchKeyup)` -> `FormComponent.updateData` -> `scheduleTypeaheadFetch`):**
+   - Arrow/Enter/Escape/Tab keys ignore hoti hain.
+   - `datatype === 'text'` par non-empty value hone par `{ validDataText: true }` set hota hai jab tak user option select na kare.
+   - `scheduleTypeaheadFetch()` `typeaheadTrigger$` Subject par emit karta hai -> `distinctUntilChanged` + `switchMap(() => timer(250))` + `takeUntilDestroyed` -> `callTypeaheadData(field, objectValue)` -> `apiService.GetTypeaheadData(payload)` -> `typeAheadDataMap[fieldKey]`.
+3. **Option Selection / Add (`(optionSelected)` / `(addClicked)` -> `FormComponent.setValue`):**
+   - `datatype === 'chips'` (`add = true`) ya `list_of_object` (`add = true`): `checkDataAlreadyAddedInListOrNot()` duplicate check ke baad `custmizedFormValue` array me append karta hai aur input clear karta hai.
+   - `value === 'add_new'`: `storeFormDetails()` linked `add_new_form` modal kholta hai.
+   - `!hasParent && datatype === 'object' && onchange_get_next_form && value?._id`: `multipleFormService.getDataForNextForm()` call karke next form load karta hai.
+   - `datatype === 'text'`: `target.control?.setErrors(null)` clear karta hai.
+4. **Edit / Delete / Drag:**
+   - Edit icon `(editClicked)` -> `updateAddNewField()`; Delete icon -> `openModal('confirm-modal', ...)`; Drag `(cdkDropListDropped)` -> `typeaheadDragDrop()`.
+   - `FormControlService` edit mode me `list_of_object`/`chips` ko `custmizedFormValue` me rakhta hai aur `FormValueService` usko final payload me merge karta hai.

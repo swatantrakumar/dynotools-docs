@@ -1,0 +1,75 @@
+---
+title: number
+description: Numeric, digit-only, masked, and auto-calculating number input — backend keys, expected values, multi-part formulas, JSON example, and method lifecycle.
+---
+
+# `type: "number"`
+
+Numeric input field (`FormFieldComponent` -> `@case ('number')`) with support for standard decimals, strict digits (`numberOnly`), masking (`mask`), and live `(keyup)` calculations.
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"amount"`, `"qty"`, `"discount_percent"` | `FormGroup` control key |
+| `label` | `String` | `"Discount (%)"` | Floating label |
+| `placeholder` | `String` | `"0"` | Placeholder |
+| `type` | `String` | `"number"` | Numeric renderer |
+| `datatype` | `String` | `""` \| `"text"` \| `"numberOnly"` \| `"mask"` | Variant selector:<br/>- Default / `""`: `<input type="number">` + `(keyup)` triggers `inputOnChangeFunc`<br/>- `"numberOnly"`: `<input type="tel" NumberOnly="true">` (`isGroup` me `(keyup)` chalta hai; root me `[minlength]`/`[maxlength]`)<br/>- `"mask"`: `<input type="tel" NumberOnly="true" [mask]="field.mask">`<br/>- `"text"` (inside `isGroup`): `<input type="tel" NumberOnly="true" [minlength] [maxlength]>` |
+| `mask` | `String` | `ngx-mask` pattern (e.g. `"0000-0000"`) | `datatype: "mask"` ke liye format |
+| `min_length` / `max_length` | `Number` | Positive integer | Length validators (`numberOnly` / `text` in group) |
+| `onchange_function` | `Boolean` | `true` \| `false` | `true` hone par `inputOnChangeFunc` `onchange_function_param` execute karta hai |
+| `onchange_function_param` | `String` | e.g. `"get_percent"`, `"CALCULATE_TOTAL_AMOUNT"`, `"checkSampleQuantity"`, `"calculate_lims_invoice"` | Calculation / validation handler switch key |
+| `onchange_function_param_criteria` | `[String]` | `["max_qty#lte#sample_list"]` | `checkSampleQuantity` ke liye `#`-separated criteria |
+| `calSourceTarget` | `[Map]` | `[{ "source": "gross_amount", "target": "discount_amount" }]` | `get_percent` calculation ke source aur target field paths |
+| `calculate_on_field` | `String` | Field name | Backend calculation reference |
+
+## 2. Multi-Part Value Breakdowns
+
+### A. `calSourceTarget` (used by `onchange_function_param: "get_percent"`)
+Format: `[{ "source": "total_amount", "target": "tax.cgst_amount" }]`
+- **`source`:** Dot-path in `templateValue` jahan se numeric base value read hogi (`getObjectValue(source, templateValue)`). Must be `typeof === 'number'`.
+- **`target`:** Result path (`"cgst_amount"` ya `"parent.child"` — max 2 segments separated by `.`). Formula: `sourceValue * percent / 100`.
+
+### B. `onchange_function_param_criteria` (used by `checkSampleQuantity`)
+Format: `["available_qty#gte#allocated_samples"]` (`#` se 3 parts):
+- **Part 0:** Comparison target key/limit (`available_qty`).
+- **Part 1:** Operator (`gte`, `lte`, `eq`, etc. — passed to `CheckIfService.checkIfCondition`).
+- **Part 2:** Array path in `formValue` jiske har item se `field.field_name` ka sum current value me add hota hai (`value + val`).
+
+## 3. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90009",
+  "field_name": "discount_percent",
+  "label": "Discount (%)",
+  "placeholder": "Enter discount %",
+  "type": "number",
+  "datatype": "",
+  "field_class": "col-lg-4",
+  "is_mandatory": false,
+  "is_disabled": false,
+  "onchange_function": true,
+  "onchange_function_param": "get_percent",
+  "calSourceTarget": [
+    {
+      "source": "gross_amount",
+      "target": "discount_amount"
+    }
+  ]
+}
+```
+
+## 4. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):**
+   - `onchange_function && onchange_function_param` hone par `responce.calculationFieldList.push(element)`.
+2. **UI `(keyup)` (`FormFieldComponent` -> `FormComponent.inputOnChangeFunc(eventParent, field)`):**
+   - `inputOnChangeFunc` `field.onchange_function_param` par switch karta hai (e.g. `limsCalculationsService.getPercent()`, `calculateTotalAmount()`, `calculate_lims_invoice()`, ya `checkSampleQuantity`), phir `updateDataOnFormField(calFormValue)` aur `checkFormFieldIfCondition()` call karta hai.
+3. **Edit / Hydration (`FormControlService.updateFormValue`):**
+   - `object === 0` hone par bhi explicit `setValue(0)` karta hai taaki zero blank na ho.
+4. **Save & Sanitize (`CommonFunctionService.sanitizeObject`):**
+   - Validation mode: `is_mandatory && value < 0` par error return karta hai.
+   - Payload mode: `!Number(formValue[field_name])` (empty/NaN) ko `0` normalize karta hai.

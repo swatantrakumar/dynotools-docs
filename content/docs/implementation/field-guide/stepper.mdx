@@ -1,0 +1,28 @@
+---
+title: stepper
+description: Implementation setup for multi-step wizard forms with Back, Next, and Submit controls.
+---
+
+# `Type: stepper`
+
+Lambe forms ko Step 1, Step 2, Step 3 wizard tabs me baantne ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `sample_wizard` | Stepper wrapper identifier |
+| **Label** | e.g. `Sample Registration Wizard` | Heading |
+| **Type** | `stepper` | Multi-step wizard layout enable karta hai |
+| **List Of Fields** | Array of **Step Definitions** | Har step item me uska **Field Name**, **Label**, aur us step ke andar **List Of Fields** hoti hai |
+
+> **Important Data Note:** Stepper ke andar sabhi steps ke fields **ek hi flat record** par save hote hain — isliye har step ke andar har field ka **Field Name** poore form me unique hona chahiye!
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `stepper` |
+| **Field Name** | `onboarding_wizard` |
+| **Label** | `Customer Onboarding` |
+| **List Of Fields** | **Step 1** (`step_basic` — *"Basic Info"*): `customer_name`, `gst_no`<br/>**Step 2** (`step_contact` — *"Contacts"*): `contact_email`, `remarks` |

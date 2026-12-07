@@ -1,0 +1,43 @@
+---
+title: po_number
+description: Purchase Order reference input with strict alphanumeric hyphen regex — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "po_number"`
+
+Alphanumeric + single-hyphen Purchase Order input (`FormFieldComponent` -> `@case ('po_number')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"po_number"` | `FormGroup` control key |
+| `label` | `String` | `"PO Number"` | Label |
+| `placeholder` | `String` | `"PO-2026-001"` | Placeholder |
+| `type` | `String` | `"po_number"` | Built-in template regex pattern enforce karta hai |
+| `is_mandatory` | `Boolean` | `true` \| `false` | Required flag |
+| `is_disabled` | `Boolean` | `true` \| `false` | Control disable state |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90005",
+  "field_name": "po_number",
+  "label": "PO Number",
+  "placeholder": "Enter PO Number",
+  "type": "po_number",
+  "field_class": "col-lg-4",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.createFormControl`):**
+   - Standard `UntypedFormControl` with `validator(field)`.
+2. **Template Pattern Enforcement (`FormFieldComponent`):**
+   - `<input pattern="^(?!-)(?!.*--)[A-Za-z0-9-]+(?<!-)$">` directly Angular `pattern` validator trigger karta hai (leading/trailing hyphen aur consecutive `--` disallow karta hai).
+   - Error par `fieldControl?.errors?.['pattern']` -> `"<Label> is Invalid"` show hota hai.

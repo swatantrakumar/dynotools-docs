@@ -1,0 +1,33 @@
+---
+title: gst_number
+description: Implementation setup for 15-digit Indian GSTIN input with checksum validation.
+---
+
+# `Type: gst_number`
+
+15-digit Indian GSTIN capture karne ke liye — system automatically pattern aur 15th checksum digit verify karta hai (`NA` bhi allowed hai).
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `gst_no` | Control aur save key |
+| **Label** | e.g. `GST Number` | Label |
+| **Placeholder** | e.g. `27AABCU9603R1ZM` | Example GST hint |
+| **Type** | `gst_number` | Built-in GSTIN format + checksum check lagata hai |
+| **Is Mandatory** | `true` \| `false` | Mandatory check |
+| **Is Disabled** | `true` \| `false` | Lock state |
+| **Onchange Api Params** / **Onchange Call Back Field** / **Onchange Api Params Criteria** | Optional API & filter config | Agar GST change karne par company details ya dropdown refresh karni hon |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `gst_number` |
+| **Field Name** | `gst_no` |
+| **Label** | `GST Number` |
+| **Placeholder** | `Enter 15-digit GSTIN or NA` |
+| **Field Class** | `col-lg-6` |
+| **Is Mandatory** | `true` |
+
+> **Tip:** Agar client ke paas GST nahi hai to user `"NA"` type kar sakta hai — system usko valid maanta hai.

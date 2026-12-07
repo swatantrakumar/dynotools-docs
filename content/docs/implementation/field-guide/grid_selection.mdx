@@ -1,0 +1,45 @@
+---
+title: grid_selection
+description: Implementation setup for popup grid row pickers, review mode, add-new modal, and inline selected tables.
+---
+
+# `Type: grid_selection`
+
+Popup grid khol kar 1 ya multiple master rows (jaise Test Parameters, Products, Services) select karne aur unhe inline table me manage/edit karne ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `parameter_array` | Selected rows array isi key par save hota hai |
+| **Label** | e.g. `Test Parameters` | Header label (selected count ke saath dikhta hai) |
+| **Type** | `grid_selection` | Popup picker + inline selected table render karta hai |
+| **Datatype** | `""` \| `grid_review` | `grid_review` par Select icon ki jagah **Review** icon dikhta hai |
+| **Grid** | Grid template reference | Select click par kaunsa grid modal khulega |
+| **Grid Columns** | Columns array (`Field Name`, `Label`, `Type`, `display`, `Is Mandatory`, `width`) | Inline selected table ke columns aur mandatory cell checks |
+| **Single Select Grid** | `true` \| `false` | `true` par modal me sirf 1 row select karne deta hai |
+| **Grid Modal Filter Required** | `true` \| `false` | Popup kholne se pehle filter enforce karta hai |
+| **Data Filter Criteria** | `["department._id;eq;department._id"]` | `;`-separated filter jo popup grid open hote waqt lagta hai |
+| **Matching Fields For Grid Selection** | `["parameter._id", "method._id"]` | Composite fields jisse existing aur incoming rows match hoti hain |
+| **Add New Enabled** | `true` \| `false` | Inline `+` button aur row edit/delete buttons enable karta hai |
+| **Add New Button If** | `"status#neq#APPROVED"` | `#`-separated condition jo `+` button show/hide karti hai |
+| **Add New Button Property** / **Select Button Property** / **Review Button Property** | `{ "toolTip": "...", "label": "..." }` | Custom tooltips aur button labels |
+| **Draggable** | `true` \| `false` | Rows drag-drop reorder karne ke liye |
+| **Hide Delete In List** | `true` \| `false` | Delete icon hide karta hai |
+| **Onchange Function** / **Onchange Function Param** | e.g. `calculate_quotation`, `calculateQquoteAmount` | Rows select/review hote hi calculation trigger karta hai |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `grid_selection` |
+| **Field Name** | `quotation_param_methods` |
+| **Label** | `Parameters & Methods` |
+| **Grid** | `parameter_master_grid` |
+| **Matching Fields For Grid Selection** | `["parameter._id", "method._id"]` |
+| **Add New Enabled** | `true` |
+| **Add New Button If** | `status#neq#APPROVED` |
+| **Draggable** | `true` |
+| **Onchange Function** | `true` |
+| **Onchange Function Param** | `calculate_quotation` |
+| **Is Mandatory** | `true` |

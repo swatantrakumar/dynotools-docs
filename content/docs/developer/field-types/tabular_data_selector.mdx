@@ -1,0 +1,53 @@
+---
+title: tabular_data_selector
+description: Side-by-side dual table checkbox selector — backend keys, expected values, multi-part disableRowIf, JSON example, and method lifecycle.
+---
+
+# `type: "tabular_data_selector"`
+
+Side-by-side dual table selector (`FormComponent` -> `form.component.html` `@case ('tabular_data_selector')`), jahan right table (`staticData[tableField.ddn_field]`) se rows checkbox tick karke left table (`custmizedFormValue[tableField.field_name]`) me select hoti hain.
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Section ID |
+| `field_name` | `String` | `"assigned_tests"` | Left selected-rows array (`custmizedFormValue[field_name]`) |
+| `label` | `String` | `"Assign Tests"` | Section header |
+| `type` | `String` | `"tabular_data_selector"` | Dual-table checkbox UI render karta hai |
+| `ddn_field` | `String` | Static data array key (e.g. `"available_tests"`) | Right source table data (`staticData[ddn_field]`) |
+| `gridColumns` | `[GridFieldsSchema]` | `[{ "field_name": "name", "label": "Name" }]` | Dono tables ke columns |
+| `api_params` / `call_back_field` / `api_params_criteria` | `String / [String]` | Static options API config | Right table rows fetch karta hai |
+| `disableRowIf` | `String` | `"status#eq#LOCKED"` | `#`-separated condition jo specific rows ko lock karti hai (`checkRowIf`) |
+| `disableRowIfOnlySelection` | `Boolean` | `true` \| `false` | Selection-only disable behavior flag |
+| `checkDisableRowIf` | `Boolean` | `true` \| `false` | `true` hone par `disableRowIf` unselected rows par bhi check hota hai |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90029",
+  "field_name": "selected_parameters",
+  "label": "Select Parameters",
+  "type": "tabular_data_selector",
+  "ddn_field": "all_parameters",
+  "api_params": "parameter_master",
+  "call_back_field": "all_parameters",
+  "gridColumns": [
+    { "field_name": "code", "label": "Code" },
+    { "field_name": "name", "label": "Parameter Name" }
+  ],
+  "disableRowIf": "is_locked#eq#true",
+  "checkDisableRowIf": false,
+  "field_class": "col-lg-12"
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **UI Selection (`FormComponent.toggleAll` / `toggle` -> `GridSelectionService`):**
+   - Header Select All checkbox -> `toggleAll($event, tableField)` (`isChecked` / `isIndeterminate` header state track karte hain).
+   - Row checkbox -> `toggle(i, $event, tableField)` `staticData[ddn_field][i].selected` aur `custmizedFormValue[field_name]` ko sync karta hai.
+2. **Edit Hydration (`FormControlService.updateFormValue`):**
+   - `case "tabular_data_selector"`: saved array ko `custmizedFormValue[fieldName]` me copy karta hai aur `staticData[ddn_field]` me matching `_id` rows par `row.selected = true` mark karta hai.
+3. **Save Payload:** `custmizedFormValue[field_name]` array `FormValueService` ke through save hota hai.

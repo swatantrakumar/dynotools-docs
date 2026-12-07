@@ -1,0 +1,34 @@
+---
+title: dropdown_on_tree_view_selection
+description: Implementation setup for static options dropdown paired with Tree View modal picker.
+---
+
+# `Type: dropdown_on_tree_view_selection`
+
+Jab aap chahein ki user regular options list se bhi select kar sake aur zaroorat padne par `"Tree View"` modal se bhi hierarchy browse kar sake.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `parent_department` | Selected node save key |
+| **Label** | e.g. `Parent Department` | Label |
+| **Type** | `dropdown_on_tree_view_selection` | Static dropdown + `"Tree View"` modal link |
+| **Datatype** | `object` *(Required)* | `object` set karna zaroori hai |
+| **Ddn Field** | e.g. `department_list` | Dropdown options bucket |
+| **Api Params** / **Call Back Field** / **Api Params Criteria** | Master & tree load config | Dropdown aur tree data load karta hai |
+| **Tree View Keys** | `["name", "children"]` | Tree traversal keys |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `dropdown_on_tree_view_selection` |
+| **Datatype** | `object` |
+| **Field Name** | `parent_department` |
+| **Label** | `Parent Department` |
+| **Ddn Field** | `department_list` |
+| **Api Params** | `department_master` |
+| **Call Back Field** | `department_list` |
+| **Tree View Keys** | `["name", "children"]` |
+| **Field Class** | `col-lg-6` |

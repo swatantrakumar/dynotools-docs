@@ -1,0 +1,35 @@
+---
+title: tree_view_selection
+description: Implementation setup for hierarchical tree dropdown with Tree View popup picker.
+---
+
+# `Type: tree_view_selection`
+
+Parent-child folder/category tree se ek node select karne ke liye — isme dropdown ke saath `"Tree View"` link milta hai jo tree modal kholta hai.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `test_category` | Selected node object save key |
+| **Label** | e.g. `Test Category` | Label |
+| **Type** | `tree_view_selection` | Dropdown + `"Tree View"` link render karta hai |
+| **Datatype** | `object` *(Required)* | Ye field tabhi render hoti hai jab **Datatype** `object` set ho |
+| **Api Params** / **Call Back Field** / **Api Params Criteria** | Tree data source & filters | Tree modal ke liye hierarchy data load karta hai |
+| **Tree View Keys** | `["name", "children"]` | Har node ka display key aur child-array key batata hai |
+| **Is Mandatory** / **Is Disabled** | `true` \| `false` | Validation / lock state |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `tree_view_selection` |
+| **Datatype** | `object` |
+| **Field Name** | `test_category` |
+| **Label** | `Test Category` |
+| **Api Params** | `category_tree` |
+| **Call Back Field** | `category_tree_data` |
+| **Api Params Criteria** | `["status;eq;A;STATIC"]` |
+| **Tree View Keys** | `["name", "children"]` |
+| **Field Class** | `col-lg-6` |
+| **Is Mandatory** | `true` |

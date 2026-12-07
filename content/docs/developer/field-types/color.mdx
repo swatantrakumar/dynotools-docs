@@ -1,0 +1,39 @@
+---
+title: color
+description: Native HTML color picker input — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "color"`
+
+Native HTML color picker (`FormFieldComponent` -> `@case ('color')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"theme_color"` / `"badge_color"` | `FormGroup` control key |
+| `label` | `String` | `"Badge Color"` | Always-floating label |
+| `type` | `String` | `"color"` | `<input type="color">` render karta hai |
+| `defaultValue` | `String` | 7-char hex (e.g. `"#1d4ed8"`) | Initial hex color |
+| `is_mandatory` | `Boolean` | `true` \| `false` | Required validator |
+| `is_disabled` | `Boolean` | `true` \| `false` | Control disable state |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90013",
+  "field_name": "badge_color",
+  "label": "Badge Color",
+  "type": "color",
+  "defaultValue": "#2563eb",
+  "field_class": "col-lg-3",
+  "is_mandatory": false,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation & Save:** Standard `UntypedFormControl` binding; hex string (e.g. `"#2563eb"`) store aur save hoti hai.

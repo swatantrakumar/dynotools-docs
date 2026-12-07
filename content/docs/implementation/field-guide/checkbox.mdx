@@ -1,0 +1,40 @@
+---
+title: checkbox
+description: Implementation setup for single boolean checkboxes with auto-copy field mappings.
+---
+
+# `Type: checkbox`
+
+Yes/No toggle, terms acceptance, ya "Same as Customer / Billing" auto-copy checkboxes ke liye use karein.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `same_as_customer`, `accept_terms` | Boolean `true` / `false` save key |
+| **Label** | e.g. `Manufactured as Customer` | Checkbox ke saath dikhne wala text |
+| **Type** | `checkbox` | Single toggle checkbox |
+| **Is Mandatory** | `true` \| `false` | `true` hone par user ko checkbox tick karna zaroori hai (unticked par save block hoga) |
+| **Onchange Function** | `true` \| `false` | Toggle par auto-copy logic run karta hai |
+| **Onchange Function Param** | e.g. `populate_fields`, `populate_fields_for_report`, `manufactured_as_customer`, `supplied_as_customer` | Built-in copy preset |
+| **List Of Populated Fields** | `["source_path:target_path"]` | Custom field copy pairs (`:`-separated) |
+
+## 2. Multi-Part Breakdown (**List Of Populated Fields**)
+
+Example: `["first_name+last_name+ :billing_contact_person", "account.name:billing_company"]`
+- **Part 1 (before `:`):** Source field path (`account.name`).
+- **Part 2 (after `:`):** Target field path jahan value copy hogi (`billing_company`).
+- **`+` Join Rule:** Agar ek se zyada source fields jodkar ek target me daalne hon (`first_name+last_name+ `), to `+` ke aakhir me jo token hota hai (jaise space `" "` ya `"/"`) wo separator ban jata hai.
+- Jab checkbox **tick** hota hai to target fields fill hote hain; **untick** karne par target fields khali ho jate hain.
+
+## 3. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `checkbox` |
+| **Field Name** | `same_as_customer` |
+| **Label** | `Manufactured as Customer` |
+| **Onchange Function** | `true` |
+| **Onchange Function Param** | `manufactured_as_customer` |
+| **List Of Populated Fields** | `["account.name:sample_details.mfg_by"]` |
+| **Field Class** | `col-lg-6` |

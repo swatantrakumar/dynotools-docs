@@ -10,6 +10,8 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=4300
+      - BACKEND_URL_PROD=${BACKEND_URL_PROD:-https://api.swatantra.co.in}
+      - AUTH_SECRET=${AUTH_SECRET:-dynotools-docs-session-signing-secret-v1}
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------

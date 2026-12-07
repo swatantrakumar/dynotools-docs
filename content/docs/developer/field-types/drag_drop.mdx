@@ -1,0 +1,47 @@
+---
+title: drag_drop
+description: Two-column CDK drag-and-drop assignment board — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "drag_drop"`
+
+Two-column drag-and-drop assignment board (`FormComponent` -> `form.component.html` `@case ('drag_drop')` using Angular CDK `cdkDropListGroup`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Section ID |
+| `field_name` | `String` | `"selected_analysts"` | Left target drop list (`custmizedFormValue[field_name]`) |
+| `label` | `String` | `"Assigned Analysts"` | Left column header |
+| `type` | `String` | `"drag_drop"` | Dual `cdkDropList` columns render karta hai |
+| `ddn_field` | `String` | Static data key (e.g. `"analyst_pool"`) | Right source drop list (`staticData[ddn_field]`) |
+| `gridColumns` | `[GridFieldsSchema]` | `[{ "field_name": "name", "field_class": "col-6" }]` | Har draggable card ke andar render hone wale properties |
+| `api_params` / `call_back_field` / `api_params_criteria` | `String / [String]` | Static options API config | Right column items load karta hai |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90030",
+  "field_name": "assigned_analysts",
+  "label": "Assigned Analysts",
+  "type": "drag_drop",
+  "ddn_field": "analyst_pool",
+  "api_params": "employee_master",
+  "call_back_field": "analyst_pool",
+  "gridColumns": [
+    { "field_name": "name", "label": "Name", "field_class": "col-8 fw-semibold" },
+    { "field_name": "code", "label": "Code", "field_class": "col-4 text-muted" }
+  ],
+  "field_class": "col-lg-12"
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Drag & Drop (`FormComponent.drop(event)`):**
+   - Same column (`event.previousContainer === event.container`) -> `moveItemInArray()`.
+   - Cross column (`right <-> left`) -> `transferArrayItem()` item ko `staticData[ddn_field]` aur `custmizedFormValue[field_name]` ke beech move karta hai.
+2. **Edit & Save (`FormControlService` & `FormValueService`):**
+   - Edit me `custmizedFormValue[fieldName]` hydrate hota hai; save par selected items array payload me jata hai.

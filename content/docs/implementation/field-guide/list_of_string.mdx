@@ -1,0 +1,37 @@
+---
+title: list_of_string
+description: Implementation setup for multi-tag chips, masked chips, and add/edit string lists.
+---
+
+# `Type: list_of_string`
+
+Multiple tags, CC emails, serial codes, ya short values ek list me store karne ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `cc_emails`, `serial_numbers` | String list array isi key par save hoti hai |
+| **Label** | e.g. `CC Emails` | Floating label |
+| **Placeholder** | e.g. `Type and press Enter` | Input placeholder |
+| **Type** | `list_of_string` | Multi-string list input |
+| **Datatype** | `""` \| `chips` \| `chips_with_mask` \| `mask` | - `chips`: Enter, Comma, ya Blur par tag/chip ban jati hai<br/>- `chips_with_mask`: Chips + numeric mask pattern<br/>- `mask`: Masked input + `+` Add button<br/>- Empty / default: Text input + Add/Update button + inline ya hover list |
+| **Mask** | e.g. `0000-0000` | `mask` / `chips_with_mask` pattern |
+| **Item List Hover** | `true` \| `false` | Default mode me `true` -> hamesha dikhne wali list; `false` -> hover popup list |
+| **Draggable** | `true` \| `false` | User chips/items drag karke order badal sakta hai |
+| **Hide Delete In List** | `true` \| `false` | Delete (`×`) icon hide karta hai |
+| **Allow Duplicacy** | `true` \| `false` | Same value dobara add karne ki permission |
+| **Is Mandatory** / **Is Disabled** | `true` \| `false` | Mandatory hone par kam se kam 1 added item zaroori hai (sirf type karke chhoda text valid nahi hota) |
+
+## 2. Example Configuration (Draggable Email Chips)
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `list_of_string` |
+| **Datatype** | `chips` |
+| **Field Name** | `cc_emails` |
+| **Label** | `CC Emails` |
+| **Placeholder** | `Enter email and press Enter` |
+| **Draggable** | `true` |
+| **Allow Duplicacy** | `false` |
+| **Field Class** | `col-lg-6` |

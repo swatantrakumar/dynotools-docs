@@ -1,37 +1,50 @@
 import Link from 'next/link';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
-import { baseOptions } from '@/app/layout.config';
+import { getBaseOptions } from '@/app/layout.config';
+import { getCurrentDocsUser, getServerSession } from '@/lib/session';
 import {
   Blocks,
-  FileInput,
+  Code2,
+  Wrench,
   LayoutGrid,
   Layers,
-  ShieldCheck,
   Rocket,
   ArrowRight,
+  Users,
+  Lock,
+  CheckCircle2,
 } from 'lucide-react';
 
+export const dynamic = 'force-dynamic';
+
 const pillars = [
+  {
+    title: 'For Developer (Code & Events)',
+    description:
+      'Angular FormComponent & FormFieldComponent event mappings, method internals, and backend JSON field keys.',
+    href: '/docs/developer',
+    icon: Code2,
+  },
+  {
+    title: 'For Implementation Team',
+    description:
+      'Configure fields, cascading dropdowns, built-in formulas, validations, and actions without writing frontend code.',
+    href: '/docs/implementation',
+    icon: Wrench,
+  },
+  {
+    title: 'For End Users',
+    description:
+      'Step-by-step operator manual for navigating tabs, filling forms, searching grids, exporting reports, and uploading files.',
+    href: '/docs/end-users',
+    icon: Users,
+  },
   {
     title: 'Platform Capabilities',
     description:
       'Explore what you can build with DynoTools — ERP, LIMS, CRM, VDR, Reports, and Dashboards.',
     href: '/docs',
     icon: Blocks,
-  },
-  {
-    title: 'Modules, Menus & RBAC',
-    description:
-      'Configure workspaces, Vertical/Horizontal navigation layouts, and role-based permissions.',
-    href: '/docs/architecture/workspace-setup',
-    icon: ShieldCheck,
-  },
-  {
-    title: '25+ Form Input Types',
-    description:
-      'Complete reference for text, numbers, masks, dropdowns, typeahead, files, HTML editors, and trees.',
-    href: '/docs/forms-and-inputs/input-types',
-    icon: FileInput,
   },
   {
     title: 'Tabs & View Modes',
@@ -56,9 +69,22 @@ const pillars = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const session = await getServerSession();
+  const currentUser = session
+    ? {
+        email: session.email,
+        name: session.name,
+        appId: session.appId,
+        refCode: session.refCode,
+      }
+    : await getCurrentDocsUser();
+
   return (
-    <HomeLayout {...baseOptions}>
+    <HomeLayout
+      {...getBaseOptions(currentUser)}
+      searchToggle={{ enabled: Boolean(session) }}
+    >
       <main className="flex-1 container mx-auto px-4 py-14 max-w-6xl">
         <section className="text-center max-w-3xl mx-auto mb-14">
           <div className="flex justify-center mb-5">
@@ -69,7 +95,19 @@ export default function HomePage() {
             />
           </div>
           <div className="inline-flex items-center gap-2 rounded-full border border-fd-border bg-fd-secondary/60 px-3.5 py-1 text-xs font-medium text-fd-muted-foreground mb-5">
-            Next.js + Fumadocs · Docker &amp; MERN Ready
+            {currentUser ? (
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                <span>
+                  Signed in as {currentUser.name || currentUser.email}
+                </span>
+              </>
+            ) : (
+              <>
+                <Lock className="w-3.5 h-3.5 text-fd-primary" />
+                <span>Sign in with your DynoTools account to view docs</span>
+              </>
+            )}
           </div>
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-4">
             DynoTools Platform Documentation
@@ -80,6 +118,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/docs"
+              prefetch={false}
               className="inline-flex items-center gap-2 rounded-lg bg-fd-primary px-5 py-2.5 text-sm font-semibold text-fd-primary-foreground shadow-sm hover:opacity-90 transition"
             >
               Read Documentation
@@ -87,6 +126,7 @@ export default function HomePage() {
             </Link>
             <Link
               href="/docs/grids/grid-types"
+              prefetch={false}
               className="inline-flex items-center gap-2 rounded-lg border border-fd-border bg-fd-card px-5 py-2.5 text-sm font-semibold hover:bg-fd-accent transition"
             >
               Explore Grid Types
@@ -101,6 +141,7 @@ export default function HomePage() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 className="group rounded-xl border border-fd-border bg-fd-card p-6 transition hover:border-fd-primary/50 hover:shadow-md"
               >
                 <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-fd-primary/10 text-fd-primary">

@@ -1,0 +1,60 @@
+---
+title: date
+description: Custom calendar and DD/MM/YYYY date input — backend keys, expected values, etc_fields offsets, JSON example, and method lifecycle.
+---
+
+# `type: "date"`
+
+Date picker field (`FormFieldComponent` -> `@case ('date')` -> `<app-dyno-date>`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"sample_date"` / `"due_date"` | `FormGroup` control key |
+| `label` | `String` | `"Sample Date"` | Label |
+| `placeholder` | `String` | `"DD/MM/YYYY"` (default if blank) | Input placeholder |
+| `type` | `String` | `"date"` | `<app-dyno-date>` render karta hai |
+| `datatype` | `String` | `""` \| `"object"` | `"object"` hone par `etc_fields.minDate` / `etc_fields.maxDate` active hote hain; warna `[currentYear - 100, currentYear + 25]` range lagti hai |
+| `defaultValue` | `String` | `"Today"` \| `"Yesterday"` \| `""` | `FormCreationService.setDefaultDate()` se initial `Date` set karta hai |
+| `date_format` | `String` | `"dd/MM/yyyy"` (non-empty string) | Non-empty hone par save ke waqt `DatePipe('dd/MM/yyyy')` string me format hota hai aur edit ke waqt `DD/MM/YYYY` split karke `new Date(YYYY-MM-DD)` banaya jata hai |
+| `etc_fields` | `Map` | `{ "minDate": "0", "maxDate": "30" }` ya `"-1"` | Relative days offset (only when `datatype === 'object'`):<br/>- `minDate: "-1"` -> `currentYear - 100` (unlimited past); number `"7"` -> `today - 7 days`<br/>- `maxDate: "-1"` -> `currentYear + 25` (unlimited future); number `"30"` -> `today + 30 days` |
+| `onchange_function` / `onchange_function_param` | `Boolean / String` | e.g. `"calculate_next_calibration_due_date"`, `"getDateInStringFunction"` | `(dateChange)` par `inputOnChangeFunc` chalata hai |
+| `onchange_api_params` / `onchange_call_back_field` / `onchange_api_params_criteria` | `String / [String]` | Dependent API config | Date change par static data/API refresh |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90010",
+  "field_name": "calibration_date",
+  "label": "Calibration Date",
+  "placeholder": "DD/MM/YYYY",
+  "type": "date",
+  "datatype": "object",
+  "defaultValue": "Today",
+  "date_format": "dd/MM/yyyy",
+  "field_class": "col-lg-4",
+  "is_mandatory": true,
+  "is_disabled": false,
+  "etc_fields": {
+    "minDate": "7",
+    "maxDate": "0"
+  },
+  "onchange_function": true,
+  "onchange_function_param": "calculate_next_calibration_due_date"
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):**
+   - `setDefaultDate(element)` (`"Today"` / `"Yesterday"`) se initial value set hoti hai.
+   - `element['minDate']` aur `element['maxDate']` calculate karke `field` par attach hote hain.
+2. **UI Events (`FormFieldComponent` -> `<app-dyno-date>`):**
+   - Calendar select, Clear button, ya valid `DD/MM/YYYY` manual typing par `(dateChange)` emit hota hai -> `!isStepper && host.inputOnChangeFunc(eventParent, field)`.
+3. **Edit / Hydration (`FormControlService.updateFormValue`):**
+   - `date_format` set ho aur incoming value `"DD/MM/YYYY"` string ho to `/` se split karke `new Date(year + "-" + month + "-" + day)` control me set karta hai.
+4. **Save Payload (`FormValueService.getFormValue`):**
+   - `date_format` set hone par `this.datePipe.transform(rawDate, 'dd/MM/yyyy')` bhejta hai; warna raw `Date`/ISO value bhejta hai.

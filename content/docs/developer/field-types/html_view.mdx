@@ -1,0 +1,41 @@
+---
+title: html_view
+description: Read-only HTML preview fed by staticData[ddn_field] — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "html_view"`
+
+Read-only HTML viewer (`FormFieldComponent` -> `@case ('html_view')`, `<angular-editor [config]="host.htmlViewConfig">`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` |
+| `field_name` | `String` | `"quotation_summary_html"` | `FormGroup` control key |
+| `label` | `String` | `"Summary"` | Label |
+| `type` | `String` | `"html_view"` | Read-only `htmlViewConfig` editor render karta hai |
+| `ddn_field` | `String` | Static data key (e.g. `"summary_html"`) | `setStaticData()` aane par `staticData[ddn_field]` ki HTML string control me set hoti hai |
+| `api_params` / `call_back_field` / `api_params_criteria` | `String / [String]` | HTML fetch config | `commanApiPayload()` me `api_params` me `"html_view"` hone par `staticModal["data"] = object` bhi bhejta hai |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90039",
+  "field_name": "preview_summary",
+  "label": "Preview Summary",
+  "type": "html_view",
+  "ddn_field": "preview_summary_html",
+  "api_params": "QTMP:html_view_summary",
+  "call_back_field": "preview_summary_html",
+  "field_class": "col-lg-12"
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):**
+   - `element.type === 'html_view'` ko `editorTypeFieldList` aur `filePreviewFields` me push karta hai.
+2. **Static Data Hydration (`FormComponent.setStaticData`):**
+   - `updatedDdnKeys.has(element.ddn_field)` true hone par `templateForm.controls[element.field_name].setValue(fieldStaticVal)` set karta hai.

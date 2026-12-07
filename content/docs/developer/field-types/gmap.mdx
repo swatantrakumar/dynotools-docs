@@ -1,0 +1,45 @@
+---
+title: gmap
+description: Google Places address search and fullscreen map pin selector — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "gmap"`
+
+Google Maps address autocomplete + fullscreen map picker (`FormComponent` -> `form.component.html` `@case ('gmap')` + `FormGmapHelper`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Field ID |
+| `field_name` | `String` | `"address"` / `"site_location"` | `FormGroup` control key aur payload key |
+| `label` | `String` | `"Site Address"` | Floating label |
+| `placeholder` | `String` | `"Search location..."` | Search input placeholder |
+| `type` | `String` | `"gmap"` | Google Places search input + Fullscreen map icon render karta hai |
+| `datatype` | `String` | `""` \| `"object"` | - `""` (default): `selectedRow[field_name] = address` + root `selectedRow.latitude`, `selectedRow.longitude`<br/>- `"object"`: `{ latitude, longitude, address, date, time }` nested object save hota hai (`FormValueService.getFormValue`) |
+| `is_mandatory` / `is_disabled` | `Boolean` | `true` \| `false` | Validation / disable state |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90041",
+  "field_name": "site_address",
+  "label": "Site Address",
+  "placeholder": "Search Google Maps address",
+  "type": "gmap",
+  "datatype": "object",
+  "field_class": "col-lg-12",
+  "is_mandatory": true
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Places Autocomplete (`(keyup)` -> `FormComponent.gmapSearchPlaces` -> `FormGmapHelper.searchPlaces`):**
+   - `Common.GOOGLE_MAP_IN_FORM` check karta hai, `google.maps.Geocoder` initialize karta hai, aur coordinates zero hon to `setCurrentLocation()` (browser geolocation) run karta hai.
+   - `new google.maps.places.Autocomplete(inputEl)` lagata hai (`gmapInitInputEl` guard se duplicate listener nahi lagte); `place_changed` par `ngZone.run()` ke andar `address`, `latitude`, `longitude`, `center`, `zoom: 17` update karta hai aur `setAddressOnForm(field, address)` se form control set karta hai.
+2. **Fullscreen Map (`fullScreenMap(tableField)` -> `FormGmapHelper.openFullScreenMap` / `handleMapResponse`):**
+   - Map icon click par `fullScreenMap` modal khulta hai; modal return par `mapResponse(response)` `address`, `center`, `latitude`, `longitude` sync karta hai.
+3. **Edit & Save (`FormControlService` & `FormValueService`):**
+   - Edit me `formValue['latitude']` / `formValue['longitude']` se `getAddress()` reverse geocode run hota hai; save par `datatype === 'object'` ke hisaab se object ya flat `latitude`/`longitude` + `address` payload me jata hai.

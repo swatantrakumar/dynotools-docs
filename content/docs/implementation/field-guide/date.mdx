@@ -1,0 +1,40 @@
+---
+title: date
+description: Implementation setup for calendar date pickers with default dates, min/max limits, and date calculations.
+---
+
+# `Type: date`
+
+Calendar date picker + manual `DD/MM/YYYY` typing input.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `calibration_date`, `due_date` | Control aur save key |
+| **Label** | e.g. `Calibration Date` | Label |
+| **Placeholder** | `DD/MM/YYYY` | Default hint `DD/MM/YYYY` dikhta hai |
+| **Type** | `date` | Calendar picker render karta hai |
+| **Datatype** | `""` \| `object` | `object` select karne par **Etc Fields -> Min Date** aur **Etc Fields -> Max Date** active hote hain; warna default ±100/+25 years range milti hai |
+| **Default Value** | `Today` \| `Yesterday` \| `""` | `Today` -> aaj ki date auto-select; `Yesterday` -> kal ki date auto-select |
+| **Date Format** | `dd/MM/yyyy` \| `""` | `dd/MM/yyyy` daalne par date text format `"07/12/2026"` me save hoti hai; empty chhodne par standard timestamp save hota hai |
+| **Etc Fields -> Min Date** *(only in `object` variant)* | Number string (e.g. `7`, `0`, ya `-1`) | `0` = aaj se pehle ki date disable; `7` = pichhle 7 din allowed; `-1` = koi past limit nahi |
+| **Etc Fields -> Max Date** *(only in `object` variant)* | Number string (e.g. `30`, `0`, ya `-1`) | `0` = future dates disable; `30` = agle 30 din allowed; `-1` = koi future limit nahi |
+| **Onchange Function** / **Onchange Function Param** | e.g. `calculate_next_calibration_due_date`, `getDateInStringFunction` | Date change karte hi due date calculation trigger karta hai |
+| **Onchange Api Params** / **Onchange Call Back Field** / **Onchange Api Params Criteria** | Dependent API config | Date change hone par linked dropdown/data refresh karne ke liye |
+
+## 2. Example Configuration (Past 7 Days Only, Save as DD/MM/YYYY)
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `date` |
+| **Datatype** | `object` |
+| **Field Name** | `calibration_date` |
+| **Label** | `Calibration Date` |
+| **Default Value** | `Today` |
+| **Date Format** | `dd/MM/yyyy` |
+| **Etc Fields -> Min Date** | `7` |
+| **Etc Fields -> Max Date** | `0` |
+| **Onchange Function** | `true` |
+| **Onchange Function Param** | `calculate_next_calibration_due_date` |
+| **Is Mandatory** | `true` |

@@ -1,0 +1,32 @@
+---
+title: mobile
+description: Implementation setup for phone and mobile number fields with formatting mask.
+---
+
+# `Type: mobile`
+
+Phone aur mobile numbers ke liye — sirf digits allow karta hai aur optional format mask support karta hai (maximum 20 digits).
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `mobile` / `phone` | Control aur save key |
+| **Label** | e.g. `Mobile Number` | Label |
+| **Placeholder** | e.g. `9876543210` | Placeholder |
+| **Type** | `mobile` | Digits-only numeric keypad & 20-char limit lagata hai |
+| **Mask** | Mask pattern using `0` for digits (e.g. `0000000000` ya `+00 00000-00000`) | Typing format enforce karta hai |
+| **Is Mandatory** | `true` \| `false` | Mandatory flag |
+| **Is Disabled** | `true` \| `false` | Lock state |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `mobile` |
+| **Field Name** | `mobile` |
+| **Label** | `Mobile Number` |
+| **Placeholder** | `Enter 10-digit mobile` |
+| **Mask** | `0000000000` |
+| **Field Class** | `col-lg-4` |
+| **Is Mandatory** | `true` |

@@ -1,0 +1,43 @@
+---
+title: input_with_uploadfile
+description: Read-only text input with inline upload icon button and filename tooltip — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "input_with_uploadfile"`
+
+Text display box paired with inline upload suffix button (`FormFieldComponent` -> `@case ('input_with_uploadfile')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"nabl_certificate"` | `dataListForUpload` & `FormGroup` control key |
+| `label` | `String` | `"NABL Certificate"` | Floating label |
+| `placeholder` | `String` | `"Attach certificate"` | Placeholder |
+| `type` | `String` | `"input_with_uploadfile"` | Read-only filename input + upload icon button |
+| `maxFileSize` / `publicFile` / `is_mandatory` | `Number / Boolean` | Upload constraints | Upload modal constraints |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90033",
+  "field_name": "calibration_cert",
+  "label": "Calibration Certificate",
+  "placeholder": "Upload PDF/Image",
+  "type": "input_with_uploadfile",
+  "maxFileSize": 5,
+  "field_class": "col-lg-6",
+  "is_mandatory": true
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):**
+   - `case "input_with_uploadfile"`: `element.is_disabled = true` force karta hai taaki user manually text type na kare, sirf upload icon button se file attach kare!
+2. **UI Upload Button (`FormFieldComponent`):**
+   - Suffix button `[disabled]="fieldControl?.disabled"` (when disabled by `disable_if`) click -> `host.uploadModal(...)`; tooltip `field['tooltipMsg']` me attached filenames dikhate hain (`getFileTooltipMsg`).
+3. **Edit / Save (`FormControlService` & `FormValueService`):**
+   - `modifyFileSetValue(object)` summary string input me aur `dataListForUpload` me files store hoti hain; save par `modifyUploadFiles()` array payload me jata hai.

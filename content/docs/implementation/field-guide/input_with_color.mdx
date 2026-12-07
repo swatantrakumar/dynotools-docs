@@ -1,0 +1,32 @@
+---
+title: input_with_color
+description: Implementation setup for synced hex text box and color swatch picker.
+---
+
+# `Type: input_with_color`
+
+Jahan user exact hex code type/paste bhi kar sake aur color swatch se pick bhi kar sake.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `status_bg_color` | 7-character hex string store hoti hai |
+| **Label** | e.g. `Status Color` | Label |
+| **Placeholder** | `#RRGGBB` | Placeholder |
+| **Type** | `input_with_color` | Text input + color swatch dono sync rakhta hai |
+| **Default Value** | `#dbeafe` | Default 7-char hex |
+| **Is Mandatory** | `true` \| `false` | Mandatory check |
+
+> **Important:** Text box me exact 7 characters (jaise `#dbeafe`) type karne par hi swatch aur value sync hoti hai; galat length par value clear ho jati hai.
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `input_with_color` |
+| **Field Name** | `status_bg_color` |
+| **Label** | `Status Background Color` |
+| **Placeholder** | `#RRGGBB` |
+| **Default Value** | `#dbeafe` |
+| **Field Class** | `col-lg-4` |

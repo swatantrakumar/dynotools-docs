@@ -1,0 +1,30 @@
+---
+title: po_number
+description: Implementation setup for Purchase Order reference input with strict alphanumeric hyphen rules.
+---
+
+# `Type: po_number`
+
+Purchase Order ya reference number input jisme sirf letters, digits, aur single hyphen (`-`) allow hote hain (shuru/aakhir me `-` ya lagatar `--` allow nahi hota).
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `po_number` | Control aur save key |
+| **Label** | e.g. `PO Number` | Label |
+| **Placeholder** | e.g. `PO-2026-001` | Placeholder |
+| **Type** | `po_number` | Alphanumeric + single-hyphen validation lagata hai |
+| **Is Mandatory** | `true` \| `false` | Mandatory flag |
+| **Is Disabled** | `true` \| `false` | Lock toggle |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `po_number` |
+| **Field Name** | `po_number` |
+| **Label** | `PO Number` |
+| **Placeholder** | `PO-2026-001` |
+| **Field Class** | `col-lg-4` |
+| **Is Mandatory** | `true` |

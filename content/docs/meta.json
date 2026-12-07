@@ -2,6 +2,12 @@
   "title": "DynoTools Docs",
   "pages": [
     "index",
+    "---For Developer---",
+    "developer",
+    "---For Implementation Team---",
+    "implementation",
+    "---For End Users---",
+    "end-users",
     "---Platform & Setup---",
     "architecture",
     "---Forms & Inputs---",

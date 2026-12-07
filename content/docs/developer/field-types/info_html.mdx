@@ -1,0 +1,39 @@
+---
+title: info_html
+description: Sidebar HTML info/preview panel fed by staticData[ddn_field] — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "info_html"`
+
+Right-hand sidebar HTML preview panel (`FormComponent` -> `editorTypeFieldList` + `filePreviewFields` -> `showSidebar = true`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | Field ID |
+| `field_name` | `String` | `"side_info_panel"` | `FormGroup` control key |
+| `label` | `String` | `"Reference Preview"` | Panel title |
+| `type` | `String` | `"info_html"` | `filePreviewFields` sidebar panel trigger karta hai |
+| `ddn_field` | `String` | Static data key (e.g. `"info_html_data"`) | `staticData[ddn_field]` HTML content |
+| `api_params` / `call_back_field` / `api_params_criteria` | `String / [String]` | API / QTMP config | Sidebar HTML fetch |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90040",
+  "field_name": "order_info_html",
+  "label": "Order Summary Panel",
+  "type": "info_html",
+  "ddn_field": "order_info_html",
+  "api_params": "QTMP:ORDER_INFO_HTML",
+  "call_back_field": "order_info_html",
+  "field_class": "col-lg-12"
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):** `editorTypeFieldList` aur `filePreviewFields` dono me register hota hai.
+2. **Static Data Arrival (`FormComponent.setStaticData`):** `case 'info_html'` `templateForm.controls[element.field_name].setValue(fieldStaticVal)` set karta hai aur `this.showSidebar = true` open karta hai.

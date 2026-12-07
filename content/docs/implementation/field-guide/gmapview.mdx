@@ -1,0 +1,28 @@
+---
+title: gmapview
+description: Implementation setup for Google Maps location viewer and picker.
+---
+
+# `Type: gmapview`
+
+Map location display + address search aur fullscreen pin adjust karne ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `visit_location` | Location save key |
+| **Label** | e.g. `Visit Location` | Label |
+| **Placeholder** | e.g. `Search location` | Search input placeholder |
+| **Type** | `gmapview` | Map location picker render karta hai |
+| **Datatype** | `""` \| `object` | `object` hone par full `{ latitude, longitude, address, date, time }` object save hota hai; warna address string + root coordinates |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `gmapview` |
+| **Datatype** | `object` |
+| **Field Name** | `visit_location` |
+| **Label** | `Visit Location` |
+| **Field Class** | `col-lg-12` |

@@ -1,0 +1,44 @@
+---
+title: textarea
+description: Multi-line text input — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "textarea"`
+
+Multi-line textarea input (`FormFieldComponent` -> `@case ('textarea')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"remarks"` / `"address"` | `FormGroup` control key |
+| `label` | `String` | `"Remarks"` | Floating label |
+| `placeholder` | `String` | `"Enter remarks"` | Placeholder |
+| `type` | `String` | `"textarea"` | `<textarea>` render karta hai |
+| `is_mandatory` | `Boolean` | `true` \| `false` | `Validators.required` (UI error `isRoot` par show hota hai) |
+| `is_disabled` | `Boolean` | `true` \| `false` | Control disable state |
+| `min_length` / `max_length` | `Number` | Positive integer | Character length limits |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90008",
+  "field_name": "remarks",
+  "label": "Remarks",
+  "placeholder": "Enter detailed remarks",
+  "type": "textarea",
+  "field_class": "col-lg-12",
+  "is_mandatory": false,
+  "is_disabled": false,
+  "max_length": 500
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.createFormControl`):**
+   - Standard `UntypedFormControl` with `validator(field)`.
+2. **Save Sanitization (`CommonFunctionService.sanitizeObject`):**
+   - `case "textarea"`: trim aur blank-to-`null` conversion apply hota hai.

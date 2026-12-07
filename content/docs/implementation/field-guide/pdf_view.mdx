@@ -1,0 +1,31 @@
+---
+title: pdf_view
+description: Implementation setup for embedded PDF viewer with attachment list switcher.
+---
+
+# `Type: pdf_view`
+
+Form ke andar hi attached PDF documents ko live preview karne aur multiple PDFs ke beech switch karne ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `report_pdf_view` | Unique identifier |
+| **Label** | e.g. `Report PDF Preview` | Section label |
+| **Type** | `pdf_view` | Embedded PDF viewer + niche attachment list table render karta hai |
+| **Ddn Field** | e.g. `pdf_attachments` | Is bucket me aane wali PDF files list aur preview dikhte hain |
+| **Onchange Api Params** / **Onchange Call Back Field** / **Onchange Api Params Criteria** | e.g. `QTMP:GET_PDF_BYTES`, `pdf_attachments`, `["_id;eq;_id"]` | Record edit khulte hi server se PDF data load karta hai |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `pdf_view` |
+| **Field Name** | `report_pdf_view` |
+| **Label** | `Report PDF Preview` |
+| **Ddn Field** | `pdf_attachments` |
+| **Onchange Api Params** | `QTMP:GET_PDF_BYTES` |
+| **Onchange Call Back Field** | `pdf_attachments` |
+| **Onchange Api Params Criteria** | `["_id;eq;_id"]` |
+| **Field Class** | `col-lg-12` |

@@ -1,0 +1,40 @@
+---
+title: html
+description: Full rich-text WYSIWYG HTML editor using @kolkov/angular-editor — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "html"`
+
+Full rich-text WYSIWYG HTML editor (`FormFieldComponent` -> `@case ('html')`, `@defer (on idle)` `<angular-editor [config]="host.editorConfig">`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` |
+| `field_name` | `String` | `"email_body"` / `"terms"` | `FormGroup` HTML string control key |
+| `label` | `String` | `"Email Body"` | Section header (`titlecase`) |
+| `type` | `String` | `"html"` | Full toolbar `editorConfig` ke saath `<angular-editor>` render karta hai |
+| `printInPreview` | `Boolean` | `true` \| `false` | Preview modal / print output me include karne ka flag |
+| `is_mandatory` / `is_disabled` | `Boolean` | `true` \| `false` | Validation / disable state |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90036",
+  "field_name": "terms_and_conditions",
+  "label": "Terms and Conditions",
+  "type": "html",
+  "printInPreview": true,
+  "field_class": "col-lg-12",
+  "is_mandatory": false,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+- `FormCreationService`: `UntypedFormControl` create karta hai; `getDivClass()` default `col-lg-12` assign karta hai.
+- `FormFieldComponent`: `@defer (on idle)` ke andar `<angular-editor [formControlName]="field.field_name" [config]="host.editorConfig">` lazy-load hota hai.
+- Edit / Save: HTML string directly control me patch aur MongoDB payload me save hoti hai.

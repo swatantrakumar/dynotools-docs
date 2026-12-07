@@ -1,0 +1,31 @@
+---
+title: gmap
+description: Implementation setup for Google Places address autocomplete and fullscreen map pin selector.
+---
+
+# `Type: gmap`
+
+Google Maps Places address search aur Fullscreen Map pin selector ke saath location capture karne ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `site_address` | Address ya location object save key |
+| **Label** | e.g. `Site Address` | Label |
+| **Placeholder** | e.g. `Search Google Maps address` | Search placeholder |
+| **Type** | `gmap` | Places autocomplete + Fullscreen map icon render karta hai |
+| **Datatype** | `""` \| `object` | - `object`: `{ latitude, longitude, address, date, time }` ek saath is key me save hota hai<br/>- Empty / default: Address text is key par aur `latitude` / `longitude` root par save hote hain |
+| **Is Mandatory** / **Is Disabled** | `true` \| `false` | Validation / lock state |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `gmap` |
+| **Datatype** | `object` |
+| **Field Name** | `site_address` |
+| **Label** | `Site Address` |
+| **Placeholder** | `Search address on map` |
+| **Field Class** | `col-lg-12` |
+| **Is Mandatory** | `true` |

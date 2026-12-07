@@ -1,0 +1,60 @@
+---
+title: list_of_string
+description: Multi-string chips, masked chips, or add/edit list input — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "list_of_string"`
+
+Multiple string tags / items field (`FormFieldComponent` -> `@case ('list_of_string')`) with `chips`, `chips_with_mask`, `mask`, aur standard Add/Update + inline/overlay list modes.
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"emails"` / `"alias_names"` | `custmizedFormValue[field_name]` string array key |
+| `label` | `String` | `"CC Emails"` | Floating label |
+| `placeholder` | `String` | `"Type and press Enter"` | Input placeholder |
+| `type` | `String` | `"list_of_string"` | String list renderer |
+| `datatype` | `String` | `""` \| `"chips"` \| `"chips_with_mask"` \| `"mask"` | - `"chips"`: Enter / Comma / Blur par chip add hota hai (`cdkDropList` reorder)<br/>- `"chips_with_mask"`: Chips + `NumberOnly="true"` + `[mask]="field.mask"`<br/>- `"mask"` (root): Masked input + Add/Update button<br/>- Default `""`: Plain text input + Add/Update button + inline/overlay list |
+| `mask` | `String` | `ngx-mask` pattern (e.g. `"0000-0000"`) | `mask` / `chips_with_mask` pattern |
+| `itemListHover` | `Boolean` | `true` \| `false` | `true` -> inline list panel; `false` -> hover CDK overlay panel (standard mode) |
+| `draggable` | `Boolean` | `true` \| `false` | Drag handle dikhata hai aur `typeaheadDragDrop` enable karta hai |
+| `hideDeleteInList` | `Boolean` | `true` \| `false` | List rows par delete button hide karta hai |
+| `allowDuplicacy` | `Boolean` | `true` \| `false` | Duplicate string check bypass karta hai |
+| `is_mandatory` / `is_disabled` | `Boolean` | `true` \| `false` | `is_mandatory` validation `checkCustmizedValuValidation()` / `sanitizeObject()` se check hoti hai |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90023",
+  "field_name": "cc_emails",
+  "label": "CC Emails",
+  "placeholder": "Enter email and press Enter",
+  "type": "list_of_string",
+  "datatype": "chips",
+  "draggable": true,
+  "itemListHover": false,
+  "hideDeleteInList": false,
+  "allowDuplicacy": false,
+  "field_class": "col-lg-6",
+  "is_mandatory": false,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService`):**
+   - `validator()` me `list_of_string` par `Validators.required` control level par nahi lagta (kyunki input add hone ke baad clear ho jata hai); mandatory check `checkCustmizedValuValidation()` aur `sanitizeObject()` par `custmizedFormValue[field_name]` array length se hota hai.
+   - `checkFieldButtonCondition()` `tempVal[addButtonKey] = true` initialize karta hai.
+2. **Typing / Chip Commit (`FormFieldComponent` -> `FormComponent.setValue`):**
+   - Standard mode `(keyup)` -> `setValue(actionParent, field, false)`: input empty ho to `tempVal[addButtonKey] = true`; text ho to `false`.
+   - Chips mode `onListChipKeydown` (Enter/`13` or Comma/`188`) / `onListChipBlur` -> `setValue(actionParent, field, true, inputEl)`.
+   - `setValue(..., add = true)`: `removeSpaceFromString()` -> `checkDataAlreadyAddedInListOrNot()` duplicate check -> `formControlService.updateCustomizedValue(currentList, index, value)` (insert or update at `editIconIndex`) -> input clear + `addButtonKey = true`.
+3. **Edit / Delete / Drag:**
+   - Edit icon -> `host.editListOfString(actionParent, field, idx)` (value wapas input box me load karta hai aur button icon `'update'` banata hai).
+   - Delete icon -> `host.openModal('confirm-modal', idx, actionParent, field, item, 'delete')`.
+   - Drag drop -> `host.typeaheadDragDrop($event, actionParent, field)`.
+4. **Save Payload:** `FormValueService.getFormValue(true)` `custmizedFormValue[field_name]` string array ko final payload me merge karta hai (`sanitizeObject` checks ki input box me uncommitted text na chhoota ho).

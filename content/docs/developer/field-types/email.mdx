@@ -1,0 +1,45 @@
+---
+title: email
+description: Email input with automatic Angular email validator — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "email"`
+
+Email input field (`FormFieldComponent` -> `@case ('email')`) jo automatically `Validators.email` attach karta hai.
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` aur `hiddenFieldsMap` key |
+| `field_name` | `String` | `"email"` / `"billing_email"` | `FormGroup` control key |
+| `label` | `String` | `"Email Address"` | Floating label |
+| `placeholder` | `String` | `"name@company.com"` | Input placeholder |
+| `type` | `String` | `"email"` | `<input type="email">` render + `Validators.email` attach karta hai |
+| `is_mandatory` | `Boolean` | `true` \| `false` | `Validators.required` + `Validators.email` |
+| `is_disabled` | `Boolean` | `true` \| `false` | Read-only state |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90003",
+  "field_name": "contact_email",
+  "label": "Contact Email",
+  "placeholder": "Enter official email",
+  "type": "email",
+  "field_class": "col-lg-6",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.validator`):**
+   - `is_mandatory: true` hone par `[Validators.required, Validators.email]` push hota hai.
+   - `is_mandatory: false` hone par bhi `[Validators.email]` push hota hai (`case "email"`).
+2. **UI Validation (`FormFieldComponent`):**
+   - `!isStepper && fieldControl?.touched && fieldControl?.errors?.['email']` par `"Email must be a valid email address"` show hota hai.
+3. **Save Sanitization (`CommonFunctionService.sanitizeObject`):**
+   - `case "email"`: whitespace trim karta hai aur blank string ko `null` banata hai.

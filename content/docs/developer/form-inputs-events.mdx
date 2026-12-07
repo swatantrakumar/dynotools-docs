@@ -1,0 +1,96 @@
+---
+title: Form Inputs & Events Mapping
+description: Complete developer mapping of every field.type in FormFieldComponent and FormComponent along with exact triggers and called methods.
+---
+
+# Form Inputs & Event Triggers (Developer Reference)
+
+Is page par **`FormFieldComponent`** (`form-field.component.html`) aur **`FormComponent`** (`form.component.html`) me render hone wale har input type, uske context modes (`root`, `group`, `stepper`), aur har action/event par call hone wale exact methods ki poori list hai.
+
+---
+
+## 1. `FormFieldComponent` Leaf Input Types
+
+### A. Text, Identity & Masked Inputs
+
+| `field.type` | `datatype` / Variant | Event / Trigger | Called Method(s) & Arguments | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `text` | `text`, `first_cap` | Reactive `formControlName` | None | `first_cap` hone par `appTitleCase` directive lagti hai. |
+| `password` | Default | Eye icon `(click)` | `hide = !hide` | Password visibility toggle karta hai. |
+| `email` | Default | Reactive `formControlName` | None | Angular `email` validator error (`!isStepper`) show hota hai. |
+| `gst_number` | Default (`isRoot`) | `(change)` | `host.setValue('', field, false)` | Non-root mode me sirf `formControlName` bind rehta hai. |
+| `po_number` | Default | Reactive `formControlName` | None | Built-in regex `pattern="^(?!-)(?!.*--)[A-Za-z0-9-]+(?<!-)$"`. |
+| `api` | Default | Reactive `formControlName` | None | `host.fieldApiValMsg` / `host.fieldApiValidaton == 'Active'` status icon dikhata hai. |
+| `mobile` | `mask` | Reactive `formControlName` | None | `OnlyNumber="true"`, `[mask]="field.mask"`, `maxlength="20"`. |
+| `textarea` | Default | Reactive `formControlName` | None | Required validation sirf `isRoot` par show hoti hai. |
+
+### B. Numeric, Date, Time & Color Inputs
+
+| `field.type` | Variant / Condition | Event / Trigger | Called Method(s) & Arguments | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `number` | `isGroup` & `datatype != 'text' && != 'numberOnly'` | `(keyup)` | `host.inputOnChangeFunc(eventParent, field)` | Native `type="number"`. |
+| `number` | `isGroup` & `datatype == 'text'` | Reactive `formControlName` | None | `type="tel"`, `NumberOnly="true"`, `minlength`/`maxlength`. |
+| `number` | `isGroup` & `datatype == 'numberOnly'` | `(keyup)` | `host.inputOnChangeFunc(eventParent, field)` | `type="tel"`, `NumberOnly="true"`. |
+| `number` | `!isGroup` & `datatype != 'numberOnly' && != 'mask'` | `(keyup)` | `host.inputOnChangeFunc(eventParent, field)` | Native `type="number"`. |
+| `number` | `!isGroup` & (`numberOnly` or `mask`) | Reactive `formControlName` | None | `type="tel"`, `NumberOnly="true"`, optional `[mask]`. |
+| `date` | `<app-dyno-date>` | `(dateChange)` | `!isStepper && host.inputOnChangeFunc(eventParent, field)` | Calendar day select, Clear button, ya valid `DD/MM/YYYY` manual typing par trigger hota hai. |
+| `daterange` | `start` & `end` (`<app-dyno-date>`) | Reactive `formControlName` | None | Nested `[formGroupName]="field.field_name"`. |
+| `time` | `<app-dyno-time>` | Reactive `formControlName` | None | `12` ya `24` hour format based on `field.time_format`. |
+| `color` | Default | Reactive `formControlName` | None | Native `<input type="color">`. |
+| `input_with_color` | Text + Color Swatch | Text `(change)` | `host.colorchange(field, colortxt.value)` | 7-char hex code sync karta hai color picker ke saath. |
+
+### C. Dropdown, Typeahead, Radio, Checkbox & Tree Selection
+
+| `field.type` | Variant / Sub-component | Event / Trigger | Called Method(s) & Arguments | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `dropdown` | `<app-dyno-form-select>` | `(searchTermChange)` | `host.term[dropdownSearchKey] = $event` | Local option filtering ke liye. |
+| `dropdown` | `<app-dyno-form-select>` | `(selectionChange)` | `host.setValue(dropdownParentArg, field, false)` | Option click, `-- Clear --`, ya single-select `+ Add New` par fire hota hai. |
+| `dropdown` | `<app-dyno-form-select>` (`multiSelect`) | `(addNewEvent)` | `onSelectAddNew($event)` -> `host.setValue(dropdownParentArg, field, false, event)` | Multi-select mode me `+ Add New` click par fire hota hai. |
+| `typeahead` | `chips` (`<app-dyno-form-typeahead>`) | `(searchKeyup)` | `host.updateData($event, eventParent, field)` | Arrow/Enter/Escape/Tab chhod kar typing par debounce fetch chalata hai. |
+| `typeahead` | `chips` | `(optionSelected)` | `host.setValue(eventParent, field, true, $event)` | `add = true` ke saath chip list me add karta hai. |
+| `typeahead` | `chips` | `(chipRemoved)` | `host.openModal('confirm-modal', $event.index, eventParent, field, $event.item, 'delete')` | Delete confirmation modal open karta hai. |
+| `typeahead` | `chips` | `(chipsDropped)` | `host.typeaheadDragDrop($event, eventParent, field)` | Chip list reorder karta hai (`draggable`). |
+| `typeahead` | `object` / `list_of_object` / `text` | `(searchKeyup)` | `host.updateData($event, eventParent, field)` | Debounced typeahead search + `validDataText` check. |
+| `typeahead` | `object` / `list_of_object` / `text` | `(optionSelected)` | `host.setValue(eventParent, field, false)` | Option select / `add_new` handle karta hai. |
+| `typeahead` | `list_of_object` | `(addClicked)` | `onTypeaheadAddClick()` -> `host.setValue(eventParent, field, true)` | List me item append karta hai. |
+| `typeahead` | Edit button enabled | `(editClicked)` | `onTypeaheadEditClick()` -> `host.updateAddNewField(eventParent, field)` | Next form ya edit modal open karta hai. |
+| `typeahead` | `list_of_object` panel/overlay | Hover / Delete / Drop | `openHoverList()`, `host.openModal(...)`, `host.typeaheadDragDrop(...)` | Stepper, inline (`itemListHover`), ya CDK overlay list. |
+| `radio` | `key_value` or array | `(change)` | `host.inputOnChangeFunc(eventParent, field)` | Har radio selection change par trigger hota hai. |
+| `checkbox` | `!isStepper` | `(change)` | `host.inputOnChangeFunc(actionParent, field)` | `isStepper` mode me koi `(change)` call nahi hota. |
+| `list_of_checkbox` | `formArrayName` | Search / Select All `(click)` | `toggleAllVisibleCheckboxes(!areAllVisibleCheckboxesSelected())` | Sirf visible & enabled items ko bulk select/clear karta hai. |
+| `tree_view_selection` | `<app-dyno-form-select>` | `(inlineActionClick)` / `(selectionChange)` | `host.openTreeView(actionParent, field)` / `host.setValue('', field, false)` | Inline `"Tree View"` link se modal khulta hai. |
+| `dropdown_on_tree_view_selection` | `<app-dyno-form-select>` | `(inlineActionClick)` / `(selectionChange)` | `host.openTreeView(actionParent, field)` / `host.setValue(actionParent, field, false)` | Tree modal ya direct dropdown selection dono support karta hai. |
+
+### D. String Lists, Files, Editors & Static Elements
+
+| `field.type` | Variant | Event / Trigger | Called Method(s) & Arguments |
+| :--- | :--- | :--- | :--- |
+| `list_of_string` | `chips` / `chips_with_mask` | `(keydown)` (Enter/Comma), `(blur)` | `onListChipKeydown` / `onListChipBlur` -> `host.setValue(actionParent, field, true, inputEl)` |
+| `list_of_string` | `chips` / `chips_with_mask` | Remove `(click)`, Drag `(cdkDropListDropped)` | `host.openModal('confirm-modal', ...)`, `host.typeaheadDragDrop(...)` |
+| `list_of_string` | Standard + Add button | `(keyup)` | `host.setValue(isRoot && mask ? '' : actionParent, field, false)` |
+| `list_of_string` | Standard + Add button | Add/Update button `(click)` | `host.setValue(actionParent, field, true)` |
+| `list_of_string` | Inline / Overlay List | Edit `(click)`, Delete `(click)`, Drag | `host.editListOfString(...)`, `host.openModal(...)`, `host.typeaheadDragDrop(...)` |
+| `html` / `mini-html` / `html_editor` / `html_view` | `@defer (on idle)` | Reactive `formControlName` | `@kolkov/angular-editor` ya TinyMCE `<editor>`; koi explicit `(change)` handler nahi. |
+| `button` | Form inline button | `(click)` | `host.partialDataSave(field.onclick, field)` |
+| `input_with_uploadfile` | Input + upload icon | Suffix button `(click)` | `host.uploadModal(uploadModalParentArg, field, uploadModalParentIndex, uploadModalChildIndex)` |
+| `file` / `file_for_s3` | Upload + file table | Upload / Delete / Download `(click)` | `host.uploadModal(...)`, `host.removeAttachedDataFromList(...)` (stepper) / `host.openModal(...)`, `host.downloadFile(file)` / `host.downloadFileWithBytes(file)` |
+| `image` / `label` / `json_data` | Display only | None | Static preview / label / hidden placeholder. |
+
+---
+
+## 2. `FormComponent` Container, Grid, Map & Footer Controls
+
+| Control / `tableField.type` | Event / Trigger | Called Method(s) |
+| :--- | :--- | :--- |
+| **Form Header Tabs & PDFs** | Tab `(click)`, PDF `(click)`, Close `(click)` | `changeNewForm(form.key, i)`, `changePdfView(pdf)`, `closeModal()` |
+| **`tree_view`** | Select `(click)`, Copy `(click)` | `setValue('', tableField, false)`, `copyText(...)` |
+| **`grid_selection_vertical`** | Select `(click)`, Review `(click)` | `setValue('', tableField, false)`, `reviewParameters(tableField, ...)` |
+| **`grid_selection`** | Add `(click)`, Select `(click)`, Review `(click)`, Expand `(click)`, Search `(keyup)`, Drag, Row Edit/Delete/Cell/Copy | `addListOfFields`, `setValue`, `reviewParameters`, `showData`, `gridSelectionSearch`, `typeaheadDragDrop`, `updateListofFields`, `openModal`, `showListOfFieldData`, `copyText` |
+| **`tabular_data_selector`** | Select All `(change)`, Row checkbox `(change)` | `toggleAll(..., tableField)`, `toggle(i, ..., tableField)` |
+| **`drag_drop`** | `(cdkDropListDropped)` | `drop($event)` |
+| **`pdf_view`** | Attachment link `(click)` | `changePdfView(file)` |
+| **`step_progress_bar`** | Refresh `(click)` | `refreshApiCall(tableField, false)` |
+| **`stepper`** | Step `grid_selection`, Back/Next, Final action buttons | `setValue(step, fields, false)`, `reviewParameters`, `stepper.previous()`, `stepper.next()`, `take_action_on_click(action_button)` |
+| **`list_of_fields`** | Entry/Entries Tabs, Primary Add/Update, Reset, Load Data, Popup Add, Row Edit/`(dblclick)`, Delete, Cell click | `setListFieldTab`, `onListFieldPrimaryAction`, `refreshListofField`, `onClickLoadData`, `addListOfFields`, `editListOfFiedls`, `updateListofFields`, `openModal`, `showListOfFieldData` |
+| **`gmap` / `gmapview`** | `(keyup)`, Enter keydown, Map icon `(click)` | `gmapSearchPlaces($event, tableField)`, `$event.preventDefault()`, `fullScreenMap(tableField)` |
+| **Footer Controls & Resize** | Dropdown `(selectionChange)`, Button `(click)`, Next `(click)`, Corner `(mousedown)` | `setValue('', action_button, false)`, `take_action_on_click(action_button)`, `nextForm()`, `onMouseDown($event)` |

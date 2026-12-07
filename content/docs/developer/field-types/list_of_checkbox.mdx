@@ -1,0 +1,51 @@
+---
+title: list_of_checkbox
+description: Multi-checkbox FormArray group with search filter and Select All — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "list_of_checkbox"`
+
+Multi-checkbox array control (`FormFieldComponent` -> `@case ('list_of_checkbox')`) backed by `UntypedFormArray` of booleans synced with `staticData[field.ddn_field]`.
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` prefix |
+| `field_name` | `String` | `"selected_services"` | `FormArray` control key aur saved array key |
+| `label` | `String` | `"Applicable Services"` | Card header title |
+| `type` | `String` | `"list_of_checkbox"` | Multi-checkbox card render karta hai |
+| `ddn_field` | `String` | Static data array key (e.g. `"services_list"`) | `host.staticData[field.ddn_field]` options list (`{ _id, name }` objects ya strings) |
+| `api_params` / `call_back_field` / `api_params_criteria` | `String / [String]` | Options fetch config | Static options array load karta hai |
+| `is_mandatory` | `Boolean` | `true` \| `false` | Required validator + `*` |
+| `is_disabled` | `Boolean` | `true` \| `false` | Controls disable karta hai |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90019",
+  "field_name": "applicable_labs",
+  "label": "Applicable Labs",
+  "type": "list_of_checkbox",
+  "ddn_field": "lab_list",
+  "api_params": "lab_master",
+  "call_back_field": "lab_list",
+  "api_params_criteria": ["status;eq;A;STATIC"],
+  "field_class": "col-lg-12",
+  "is_mandatory": true,
+  "is_disabled": false
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+1. **Form Creation (`FormCreationService.setNewForm`):**
+   - `createFormControl(forControl, element, [], "list")` se empty `UntypedFormArray` banta hai aur `checkBoxFieldListValue.push(element)` register hota hai.
+2. **Static Data Hydration (`FormComponent.setStaticData` / `editedRowData` -> `FormControlService.setCheckboxFileListValue`):**
+   - Jab `staticData[element.ddn_field]` arrive hota hai, har option ke liye `UntypedFormControl(true | false)` `FormArray` me push hota hai (`updateMode` me `selectedRow` ke array se match karke `true`/`false` set hota hai).
+3. **UI Helpers (`FormFieldComponent`):**
+   - Options `> 10` hone par search box show hota hai (`isCheckboxItemVisible()`).
+   - `Select All` / `Clear` button `toggleAllVisibleCheckboxes(!areAllVisibleCheckboxesSelected())` call karta hai jo sirf visible & enabled controls toggle karta hai.
+4. **Save Payload (`FormValueService.getFormValue`):**
+   - Boolean `FormArray` `[true, false, true]` ko `staticData[ddn_field]` ke matching selected objects/strings ke array me convert karke payload me bhejta hai!

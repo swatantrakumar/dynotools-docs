@@ -1,0 +1,32 @@
+---
+title: file
+description: Implementation setup for document upload buttons with attached files table and download/delete actions.
+---
+
+# `Type: file`
+
+Multiple ya single document attach karne, uploaded files ki table dikhane, aur download/delete allow karne ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `supporting_documents` | Uploaded files ki list isi key par save hoti hai |
+| **Label** | e.g. `Upload Documents` | Upload button par dikhne wala text |
+| **Type** | `file` | Upload button + Name/Type/Action table render karta hai |
+| **Max File Size** | Numeric size limit (e.g. `10`) | Upload modal me max file size limit enforce karta hai |
+| **Public File** | `true` \| `false` | Public download link permission toggle |
+| **Bulk Download** | `true` \| `false` | Multiple files bulk download support |
+| **Is Mandatory** / **Is Disabled** | `true` \| `false` | Mandatory upload check aur button lock |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `file` |
+| **Field Name** | `supporting_documents` |
+| **Label** | `Supporting Documents` |
+| **Max File Size** | `10` |
+| **Public File** | `false` |
+| **Bulk Download** | `true` |
+| **Is Mandatory** | `true` |

@@ -1,0 +1,38 @@
+---
+title: label
+description: Static styled section banner or heading label — backend keys, expected values, JSON example, and method lifecycle.
+---
+
+# `type: "label"`
+
+Static read-only section banner / heading (`FormFieldComponent` -> `@case ('label')`).
+
+## 1. Backend Keys & Expected Values
+
+| Key | Type | Expected Value / Format | Purpose |
+| :--- | :--- | :--- | :--- |
+| `_id` | `String` | Unique ID string | DOM `id` |
+| `field_name` | `String` | `"section_heading"` (optional) | Identifier |
+| `label` | `String` | `"Customer Billing Information"` | Banner text (`titlecase` pipe) |
+| `type` | `String` | `"label"` | Styled `.dyno-static-label` div render karta hai |
+| `background_color` | `String` | CSS color / hex (e.g. `"#eef2ff"`) | `[style.background-color]` |
+| `color` | `String` | CSS color / hex (e.g. `"#1e3a8a"`) | `[style.color]` |
+| `field_class` | `String` | `"col-lg-12"` (default via `getDivClass`) | Bootstrap layout width |
+
+## 2. Complete Backend JSON Example
+
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b90044",
+  "field_name": "billing_section_banner",
+  "label": "Billing Address Details",
+  "type": "label",
+  "background_color": "#f1f5f9",
+  "color": "#0f172a",
+  "field_class": "col-lg-12"
+}
+```
+
+## 3. Methods Called & Internal Execution
+
+- `FormCreationService.getDivClass()` default `"col-lg-12"` deta hai; pure display banner hai (koi user input event nahi).

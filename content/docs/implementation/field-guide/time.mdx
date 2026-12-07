@@ -1,0 +1,30 @@
+---
+title: time
+description: Implementation setup for 12-hour AM/PM and 24-hour time pickers.
+---
+
+# `Type: time`
+
+Appointment slots, reporting times, ya shift timings ke liye time picker.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `collection_time` | Control aur save key |
+| **Label** | e.g. `Collection Time` | Label |
+| **Placeholder** | Optional (auto-sets `HH:MM` or `HH:MM AM/PM`) | Placeholder override |
+| **Type** | `time` | Time picker render karta hai |
+| **Time Format** | `"12"` \| `"24"` | `"24"` par 24-hour clock; `"12"` (ya blank) par 12-hour AM/PM clock |
+| **Is Mandatory** | `true` \| `false` | Mandatory check |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `time` |
+| **Field Name** | `collection_time` |
+| **Label** | `Collection Time` |
+| **Time Format** | `12` |
+| **Field Class** | `col-lg-4` |
+| **Is Mandatory** | `true` |

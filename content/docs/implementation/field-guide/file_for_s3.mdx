@@ -1,0 +1,31 @@
+---
+title: file_for_s3
+description: Implementation setup for direct VDR/S3 bucket file upload fields.
+---
+
+# `Type: file_for_s3`
+
+Direct S3 / VDR storage me bucket & key ke saath files upload karne ke liye.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `vdr_files` | Uploaded S3 file metadata array save key |
+| **Label** | e.g. `Upload VDR Files` | Upload button text |
+| **Type** | `file_for_s3` | S3 bucket-aware upload modal kholta hai |
+| **Max File Size** | Numeric limit (e.g. `25`) | File size check |
+| **Public File** | `true` \| `false` | Public S3 access flag |
+| **Is Mandatory** / **Is Disabled** | `true` \| `false` | Validation / lock flags |
+
+> **Important Tip:** Agar form me `defaultBucket` aur `defaultS3Key` codes wale sibling fields maujood hon, to unki values automatically S3 upload destination ke roop me use hoti hain.
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `file_for_s3` |
+| **Field Name** | `vdr_files` |
+| **Label** | `Upload VDR Files` |
+| **Max File Size** | `25` |
+| **Public File** | `false` |

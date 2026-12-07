@@ -1,0 +1,31 @@
+---
+title: drag_drop
+description: Implementation setup for two-column drag-and-drop assignment boards.
+---
+
+# `Type: drag_drop`
+
+Right column ke available pool se cards drag karke left selected column me drop karne wala assignment board.
+
+## 1. Builder Settings & Exact Values
+
+| Builder Setting | Kya Value Daalein | Effect / Purpose |
+| :--- | :--- | :--- |
+| **Field Name** | e.g. `assigned_analysts` | Left column me dropped items ka array save hota hai |
+| **Label** | e.g. `Assigned Analysts` | Left column title |
+| **Type** | `drag_drop` | Two-column drag-and-drop board render karta hai |
+| **Ddn Field** | e.g. `analyst_pool` | Right source column ka data bucket |
+| **Api Params** / **Call Back Field** / **Api Params Criteria** | Pool load config | Right column ke available cards fetch karta hai |
+| **Grid Columns** | Card fields (`Field Name`, `Field Class`) | Har draggable card ke andar dikhne wale details |
+
+## 2. Example Configuration
+
+| Setting | Configured Value |
+| :--- | :--- |
+| **Type** | `drag_drop` |
+| **Field Name** | `assigned_analysts` |
+| **Label** | `Assigned Analysts` |
+| **Ddn Field** | `analyst_pool` |
+| **Api Params** | `employee_master` |
+| **Call Back Field** | `analyst_pool` |
+| **Grid Columns** | `name` (`col-8`), `code` (`col-4`) |
