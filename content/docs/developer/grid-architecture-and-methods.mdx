@@ -1,0 +1,171 @@
+---
+title: Common Grid Architecture & Methods
+description: Complete developer deep dive into CommonGridComponent, data/column flow, rendering lifecycle, row/column click handlers, grid view modes, column types, and action types.
+---
+
+# Common Grid Architecture & Methods (Developer Reference)
+
+Ye page DynoTools ke reusable table grid engine **`CommonGridComponent`** (`app-common-grid`) ki complete internal working cover karta hai — data aur columns kaise aate hain, grid kaise populate aur render hota hai, row/column clicks par kya hota hai, aur kaun-kaun se view/column/action types supported hain.
+
+> **Note:** `dynotools-client/src/app/dyno-tools/common-component/grid/grid.component.ts` (`app-grid`) ek dedicated/hardcoded component hai jo sirf `sqs_notifications` ke liye use hota hai. Poore application ka reusable common grid **`CommonGridComponent`** hai.
+
+---
+
+## 1. Component Hierarchy & Consumers
+
+| Component | Path | Role |
+| :--- | :--- | :--- |
+| **`BuilderComponent`** | `dynotools-client/src/app/dyno-tools/builder/builder.component.ts` | Active menu ke liye template fetch karta hai aur `tab.grid.grid_view` ke basis par view mode select karta hai. |
+| **`GridTableViewComponent`** | `dynotools-client/src/app/dyno-tools/builder/grid-table-view/grid-table-view.component.ts` | Main page wrapper — toolbar buttons (Export, Create, Clone, Customize Columns, Clear Filter) aur `<app-common-grid>` host karta hai. |
+| **`GridModalComponent`** | `dynotools-client/src/app/dyno-tools/modals/grid-modal/grid-modal.component.ts` | Modal popup ke andar `<app-common-grid>` render karta hai (read-only/no row edit). |
+| **`CommonGridComponent`** | `dynotools-client/src/app/dyno-tools/common-form-component/common-grid/common-grid.component.ts` | Core grid table: header/inline filters, sorting, pagination, inline editing, row selection, right-click context menu, aur cell modals. |
+| **`GridColumnActionMenuComponent`** | `dynotools-client/src/app/dyno-tools/common-component/grid-column-action-menu/` | Column 3-dot menu me Sort Column, Copy Column Data, aur Hide Column actions provide karta hai. |
+| **`GridAdvanceFilterComponent`** | `dynotools-client/src/app/dyno-tools/common-component/grid-advance-filter/` | Operator-based (`eq`, `neq`, `cnts`, `drng`, etc.) column advance filter popover handle karta hai. |
+| **`GridFilterMenuComponent`** | `dynotools-client/src/app/dyno-tools/common-component/grid-filter-menu/` | Toolbar ka **Customize** menu — columns show/hide aur `UserPrefrenceService` save karta hai. |
+
+---
+
+## 2. Data & Columns Flow (End-to-End)
+
+### A. Columns kaha se aur kaise aate hain?
+1. `BuilderComponent` `apiCallService.getTemData(menuName)` -> `apiService.GetTempData(payload)` (`POST rpts/sobj`, `EndPoint.GET_CUSTOM_TEMPLATE`) call karke `dataShareService.tempData` me `templateTabs` push karta hai.
+2. `GridTableViewComponent.getTabData()` selected tab ke `tab.grid.gridColumns` ko `gridCommonFunctionService.modifyGridColumns(grid.gridColumns, {})` se process karke `appConfig.headElements` banata hai aur `@Input() headElements` ke through `CommonGridComponent` ko pass karta hai.
+3. `GridCommonFunctionService.modifyGridColumns()` har column par:
+   - `show_if` (`checkIfService.showIf`) aur `hide` flag check karke `field['display']` (`true`/`false`) set karta hai.
+   - `width` (`getGridColumnWidth`) aur `field_class.trim()` set karta hai.
+   - `info`, `html`, `file`, `template`, `image`, `icon`, `download_file`, `redirect`, aur `color` types par `field['hideCopy'] = true` lagata hai.
+
+### B. Data kaha se aur kaise aata hai?
+1. `CommonGridComponent.ngOnChanges()` me `@Input() tab` aane par `setGrid()` call hota hai.
+2. `setGrid()`:
+   - `filterForm` (`UntypedFormGroup`) aur `adFilterForm` (`createAdFilterFormgroup()`) banata hai.
+   - Header dropdowns ke options ke liye `apiCallService.commanApiPayload(this.headElements, [], [])` -> `apiService.getStatiData()` (`POST rpts/gsd`) call karta hai.
+   - `this.getPage(1)` trigger karta hai.
+3. `getPage(page)` -> `GridCommonFunctionService.getPage()` -> `ApiCallService.getDataForGrid()` / `preparePayloadWithCrlist()` API payload banata hai jisme:
+   - `currentMenu.name` / `tab.tab_name` aur `tab.grid.api_params_criteria`
+   - Column `filterForm` criteria (`getfilterCrlist`)
+   - `sessionStorage.getItem("ADVANCE_CRITERIA_LIST")` ke active advance filters
+   - URL `recordId` (`_id`), `rowId` (`serialId`), `queryParams`, aur `selectContact` (`account._id`)
+   - `pageNo` (`page - 1`), `pageSize` (`itemNumOfGrid`), aur `path` (`sortingColumnName`)
+4. `checkIfService.checkCallGridData(filterVal, gridDisable)` allow kare to `apiService.getGridData(pagePayload)` (`POST rpts/gd/{path}`, `EndPoint.GET_GRID_DATA`) call hota hai.
+5. `ApiService.getGridData()` response ko `dataShareService.shareGridData(respData)` me emit karta hai, jise `CommonGridComponent` constructor me `this.dataShareService.gridData.subscribe(data => this.setGridData(data))` receive karta hai.
+
+---
+
+## 3. Data Population & Template Rendering
+
+### Data Population (`setGridData(gridData)`)
+1. Raw API array `gridData.data` ko `this.config.elements` me deep-copy store kiya jata hai aur `this.config.total = gridData.data_size` set hota hai.
+2. `this.config.modifyGridData = this.gridCommonFunctionServie.modifyGridData(this.config.elements, this.headElements, {}, [], this.config.typegrapyCriteriaList)` call hota hai.
+3. `modifyGridData()` -> `rowModify()` har row ke liye:
+   - `getValueForGrid(column, row)` se cell ki formatted HTML/display value nikalta hai.
+   - `getValueForGridTooltip(column, row)` se `<field_name>_tooltip` banata hai.
+   - `tab.grid.colorCriteria` match hone par `checkTypgraphCondition()` se row ka `background-color` nikalta hai.
+4. Agar URL `recordId` / `rowId` / `queryParams` kisi row se match kare to automatically `editedRowData.emit({ index, formName: "UPDATE" })` fire hota hai.
+5. `displayedGridData` getter: agar `modifyGridData.length > itemNumOfGrid` ho to client-side `.slice()` karta hai; warna server-paginated current page array direct render karta hai.
+
+### HTML Rendering (`common-grid.component.html`)
+- **`<thead>` Row 1 (Column Headers)**: `@for (head of headElements)` — `[resizeColumn]`, label (`titlecase`), active advance filter badge (`filter_alt`), sort icon (`onSort`), 3-dot column menu (`more_vert`), aur pinned right-side sticky `Actions` header.
+- **`<thead>` Row 2 (Column Filter Row)**: `[formGroup]="filterForm"` — har `head.type` ke hisab se filter input (`tree_view_selection`, `dropdown`, `typeahead`, `Text`/`info`/`reference_names`/`number`/`chips`, `daterange`, `date`/`datetime`) plus sticky cell me `selectAllCheckbox` (if `bulk_update`) aur Search (`applyFilter()`) button.
+- **`<tbody>` (Rows & Cells)**:
+  - **Normal Mode (`config.editedRowIndex != i`)**: `type != 'color'` par `<a [innerHtml]="el[elId.field_name]">`; `type == 'color'` par swatch + code; `!elId.hideCopy` par copy icon (`copyText`).
+  - **Inline Edit Mode (`config.editedRowIndex == i`)**: `config.editedRowCopyData` bound inputs (`boolean`/`checkbox`, `text`, `dropdown`, `date`/`datetime`) aur sticky action column me `Save` (`saveGridData()`) / `Cancel` (`CancilGridEdite()`).
+- **Empty States**: `"No Records Found !!"`, `"Search Grid Fields"` (`gridDisable == true`), aur `"Permission denied !!"` (`headElements.length == 0`).
+- **Pagination & Keyboard Shortcuts**: `<app-dyno-pagination>` ke saath `Alt+N` (next page), `Alt+P` (previous page), `Shift+Ctrl+E` (edit selected row), `Alt+A` (bulk update), `Alt+Ctrl+D` (Excel export), aur Arrow keys (row/column navigation).
+
+---
+
+## 4. Row, Cell & Column Click Behaviors
+
+### Row Events
+- **Single Click (`selectRow(i)`)**: `config.rowSelectionIndex = i` set karta hai, `.activetxt` row highlight lagata hai, aur `copyRequired` hone par parent toolbar me **Clone** button enable karta hai.
+- **Double Click (`callEditedRowData(i, 'UPDATE')`)**: `editedRowData.emit({ index: i, formName: 'UPDATE' })` fire karta hai. `GridTableViewComponent.editedRowData()` `edit` permission, `checkUpdatePermission()`, aur `checkFieldsAvailability()` check karke `UPDATE` form kholta hai aur `getRealTimeGridData()` call karta hai. (`GridModalComponent` me edit blocked hai.)
+- **Right Click (`onRightClick($event, i)`)**: Floating context menu open karta hai jisme bulk-select checkbox (if enabled) aur row ke sabhi `config.gridButtons` (ya inline edit ke `Save`/`Cancel`) milte hain.
+
+### Cell Click (`clickOnGridElement(field, i)`)
+Har cell link par click karne par column `type` ke hisab se action chalta hai (bubbling se `selectRow(i)` bhi run hota hai):
+- `info` -> `viewModal('basic-modal', ...)` (nested object/array details modal)
+- `template` -> `templateModal('template-modal', ...)`
+- `html` -> `viewModal('grid-html-view-modal', ...)`
+- `file` -> `viewModal('fileview-grid-modal', ...)`
+- `download_file` -> `commonFunctionService.download_file(payload)`
+- Baaki sabhi types -> `default: return;`
+
+### Column Header Clicks
+- **Header Label / Sort Icon (`onSort(headElements[i])`)**: `GridCommonFunctionService.onSort()` `orderBy + field_name` (`'-'` / `''` toggle) ke saath `GET_GRID_DATA` call karta hai.
+- **3-Dot Menu (`toggleColumnMenu(i, $event)`)**: Floating menu kholta hai jisme **Advanced Filter** (`openAdFilterSubmenu`) aur `app-grid-column-action-menu` (**Sort Column**, **Copy Column Data**, **Hide Column**) hote hain.
+- **Filter Badge (`openDirectAdFilter(i, $event)`)**: Active `filter_alt` badge par click karne se direct `app-grid-advance-filter` popover khulta hai.
+
+---
+
+## 5. `CommonGridComponent` Methods Reference
+
+| Category | Methods & Responsibility |
+| :--- | :--- |
+| **Lifecycle & Setup** | `constructor()` (subscribes to `DataShareService` streams), `getUrlParameter()`, `ngOnInit()`, `ngAfterViewInit()`, `setupTableResizeObserver()`, `updateActionStickyShadow()`, `ngOnChanges()`, `ngOnDestroy()`, `setGrid()`, `createAdFilterFormgroup()` |
+| **Data & Stream Handlers** | `setGridData()`, `setStaticData()`, `setTypeaheadData()`, `setDownloadPdfData()`, `setPreviewHtml()`, `preview()`, `setFileData()`, `setExportExcelLink()`, `setDinamicForm()`, `handleExportCsv()` |
+| **Pagination & Sizing** | `getPage(page)`, `isClientSideSlice`, `displayedGridData`, `getActualRowIndex()`, `totalPages`, `startItem`, `endItem`, `pageSizesList`, `visiblePages`, `jumpToPage()`, `goToFirstPage()`, `goToPreviousPage()`, `goToNextPage()`, `goToLastPage()`, `onPageSizeSelect()`, `PageSizeChange()` |
+| **Sorting & Filtering** | `onSort()`, `applyFilter()`, `checkOrClearFilterList()`, `clearFilter()`, `updateData()` -> `callTypeaheadData()`, `getOptionText()`, `openTreeView()`, `treeViewResponce()`, `setCrList()`, `onAdFilter()`, `clearAdFilter()`, `isColumnAdFiltered()`, `getColumnAdFilterTooltip()` |
+| **Menus & Popovers** | `onRightClick()`, `toggleColumnMenu()`, `openAdFilterSubmenu()`, `openDirectAdFilter()`, `closeAllGridMenus()`, `onDocumentClick()`, `onEscapeCloseMenus()` |
+| **Row, Inline Edit & Actions** | `selectRow()`, `callEditedRowData()`, `clickOnGridElement()`, `copyText()`, `gridButtonAction()`, `gridInlineEdit()`, `saveGridData()`, `CancilGridEdite()`, `updateRowData()`, `saveCallSubscribe()`, `setSaveResponce()`, `setValue()`, `changeDropdown()`, `compareObjects()`, `selectAll()`, `onBulkUploadCheck()`, `onBulkUpdate()` |
+| **Exports & Modals** | `exportExcel()`, `exportCSV()`, `viewModal()`, `templateModal()`, `responceData()`, `previewModalResponce()`, `temlateModalResponce()`, `fileViewresponceData()` |
+
+---
+
+## 6. All Grid, Column & Action Types
+
+### A. Builder Grid / View Modes (`tab.grid.grid_view`) — 6 Types
+
+| `grid_view` | Component | Purpose |
+| :--- | :--- | :--- |
+| `tableView` *(Default)* | `GridTableViewComponent` -> `CommonGridComponent` | Standard multi-column data table with filters, sort, inline edit, exports |
+| `cardView` | `GridCardViewComponent` | Card-based listing (e.g. `job_schedules` ya tab cards) |
+| `chartView` | `ChartViewComponent` | Dashboard & analytics charts |
+| `inlineFormView` | `InlineFormViewComponent` | Direct embedded form (`PUBLIC` mode ka default) |
+| `chatView` | `ChatViewComponent` | Comment/activity thread view |
+| `gmapView` | `GmapViewComponent` | Google Maps geo view |
+
+### B. Grid Column Types (`head.type` in `gridColumns`) — 21 Types (with aliases)
+
+| `type` | `getValueForGrid()` / Cell Output | Filter Row Control (`setGrid` / HTML) | Click / Inline Edit / Advance Filter |
+| :--- | :--- | :--- | :--- |
+| `Text` / `text` *(default)* | Raw text value | Text input (note: HTML checks `'Text'`) | Inline edit text input; String adv. filter |
+| `number` | Numeric value | Text input (`eq` operator) | Number adv. filter |
+| `info` | `dyno-info-pill` badge (array count or `View`), `hideCopy=true` | Text input | Click opens `basic-modal`; String adv. filter |
+| `boolean` / `checkbox` | `"Yes"` / `"No"` (`boolean`) | — | Inline edit checkbox (`boolean` & `checkbox`) |
+| `currency` | `CurrencyPipe` (`'INR'`) | — | — |
+| `date` | `dd/MM/yyyy` (`mediumDate` on mobile) | `app-dyno-date` (`eq`) | Inline edit `app-dyno-date`; Date adv. filter + `drng` |
+| `datetime` | `dd/MM/yyyy h:mm a` (`medium` on mobile) | `app-dyno-date` (`eq`) | Inline edit `app-dyno-date`; Date adv. filter |
+| `daterange` | `dd/MM/yyyy` | Start & End `app-dyno-date` (`gte` & `lte`) | Date adv. filter |
+| `time` | `h:mm a` (if valid date) | — | — |
+| `dropdown` | `value.name` or raw `value` | Searchable `app-dyno-select` | Inline edit `app-dyno-select` (`setValue` onchange) |
+| `typeahead` | `value.name` or raw `value` | `app-dyno-typeahead` (`GetTypeaheadData`) | — |
+| `tree_view_selection` | Raw value | Readonly `<select>` -> `openTreeView()` modal | — |
+| `chips` | Comma-separated array / `item.name` | Text input (`fieldName.name` search) | String adv. filter |
+| `reference_names` | Comma-separated `item.name` list | Text input (`fieldName.name` search) | String adv. filter |
+| `color` | Color swatch box + color code, `hideCopy=true` | — | — |
+| `html` | `preview` Material icon (`'-'` if empty), `hideCopy=true` | — | Click opens `grid-html-view-modal` |
+| `file` / `file_with_preview` / `file_with_print` | `text_snippet` icon (`'-'` if empty), `file` sets `hideCopy=true` | — | `file` click opens `fileview-grid-modal` |
+| `download_file` | `field.field_class` Material icon (`'-'` if empty), `hideCopy=true` | — | Click calls `commonFunctionService.download_file()` |
+| `template` | File icon (`fa-file` / `description`), `hideCopy=true` | — | Click opens `template-modal` |
+| `image` | `<img src="data:image/jpg;base64,..." />`, `hideCopy=true` | — | — |
+| `icon` | `field.field_class` Material icon, `hideCopy=true` | — | — |
+| `redirect` | External link icon (`fa-external-link`), `hideCopy=true` | — | — |
+| `trim_of_string` | `value.split('/')[0]` (first segment before `/`) | — | — |
+| `pattern` | `commonFunctionService.getConvertedString(object, field_name)` | — | — |
+
+### C. Grid Action Button Types (`button.onclick.action_name`)
+`gridButtonAction(index, button)` handles:
+- `PREVIEW` — HTML preview fetch & new popup print window
+- `TEMPLATE` — Opens `template-modal` with row clone
+- `UPDATE` — Emits `editedRowData` (`UPDATE`) to open edit form
+- `DOWNLOAD` / `GETFILE` — Downloads PDF/file via `apiCallService.downloadPdf()` / `getPdf()`
+- `TDS` — Fetches dynamic inline form (`apiService.GetForm`) and emits `dinamicForm`
+- `CANCEL` — Emits `editedRowData` (`CANCEL`)
+- `INLINEEDIT` — Enables inline row editing (`gridInlineEdit`)
+- `COMMUNICATION` — Opens `communication-modal`
+- `DOWNLOAD_QR` — Generates and downloads QR code
+- `DELETE_ROW` — Checks `delete` permission and emits `editedRowData` (`DELETE_ROW`)
+- `AUDIT_HISTORY` — Checks `auditHistory` permission and opens `audit-history` modal
+- `PRINT` — Fetches PDF via `PrintTemplate` and triggers hidden iframe print
+- `default` — Emits `editedRowData` with `button.onclick.action_name`

@@ -5,6 +5,7 @@
     "form-field-configuration",
     "dropdown-and-typeahead-setup",
     "validations-and-actions",
-    "field-guide"
+    "field-guide",
+    "grid-configuration-and-types"
   ]
 }

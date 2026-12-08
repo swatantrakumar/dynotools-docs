@@ -1,0 +1,109 @@
+---
+title: Grid Configuration & Column Types
+description: Practical guide for implementation engineers to configure DynoTools Grids, View Modes, Column Types, Filters, Row/Column Actions, and Pagination.
+---
+
+# Grid Configuration & Column Types (Implementation Guide)
+
+Ye guide **Implementation Team** ke liye hai — jisse aap bina code likhe kisi bhi Tab ke **Grid** (`tableView`, `cardView`, etc.), uske **Columns**, **Filters**, **Row/Column Click Actions**, aur **Buttons** ko sahi tareeke se configure kar sakein.
+
+---
+
+## 1. Grid Data & Columns Kaise Aate Hain?
+
+1. **Columns (`gridColumns`):** Har tab ke **Grid** configuration ke andar define hote hain. Har column par `display` / `hide` / `show_if` rules ke hisab se dikhai deta hai, aur user **Customize** menu se columns show/hide save kar sakta hai.
+2. **Grid Data:** Tab open hote hi system active `tab_name` aur **Api Params Criteria** (`api_params_criteria`) ke saath backend se paginated records fetch karta hai.
+   - Agar **Disable Grid** (`details.disableGrid`) enabled ho, to pehle data load nahi hota aur `"Search Grid Fields"` dikhta hai — user jab header filter me value daal kar search karega tabhi data load hoga.
+   - **Page Size:** `details.numberOfItems` ya `grid_page_size` se default rows per page set hota hai (default options: `25, 50, 75, 100, 200`).
+   - **Row Highlighting (`colorCriteria`):** Condition match hone par poori row ka `background-color` automatically set ho jata hai.
+   - **Bulk Selection (`details.bulk_update`):** Enable karne par header me `All` aur har row me checkbox aa jata hai bulk actions ke liye.
+   - **Clone (`copyRequired`):** Enable karne par kisi row par click karne ke baad toolbar me **Clone** button dikhta hai.
+   - **Export Mode (`heavyDownload`):** `false` par Excel export aur `true` par heavy CSV export button dikhta hai (`export` permission zaroori hai).
+
+---
+
+## 2. Grid / View Modes (`grid_view`) — 6 Types
+
+Har tab ke **Grid** me `grid_view` decide karta hai ki screen par kaunsa layout render hoga:
+
+| `grid_view` | Kab Use Karein? | Kya Hota Hai? |
+| :--- | :--- | :--- |
+| **`tableView`** *(Default)* | Masters, Invoices, Orders, Registers | Standard Common Grid table: sorting, column filters, advance filters, inline edit, pagination, aur exports. |
+| **`cardView`** | Schedules, Catalogs, Card Summaries | Records ko table ki jagah responsive cards me dikhata hai. |
+| **`chartView`** | Dashboards & KPI Reports | Tab ke andar analytical charts render karta hai. |
+| **`inlineFormView`** | Settings pages / Public Forms | List ke bajay direct form open hota hai (`PUBLIC` mode me default). |
+| **`chatView`** | Activity Logs / Comment Threads | Conversational thread view render karta hai. |
+| **`gmapView`** | Locations, Branches, Field Visits | Google Maps par geo-tagged locations dikhata hai. |
+
+---
+
+## 3. Column Types (`gridColumns` -> `type`) — Complete Reference
+
+Common Grid me har column ka **`type`** decide karta hai ki cell me data kaisa dikhega, header filter kaisa banega, aur cell click / inline edit par kya hoga:
+
+| Column `type` | Cell me Kya Dikhta Hai? | Header Filter Type | Cell Click / Inline Edit |
+| :--- | :--- | :--- | :--- |
+| **`Text`** *(Recommended casing)* | Normal plain text | Text search box *(note: lowercase `text` par header filter box hide ho sakta hai, isliye `Text` use karein)* | Inline edit me text box |
+| **`number`** | Numeric value | Text box (exact match `eq`) | Advance filter me numeric operators |
+| **`info`** | Pill badge (array item count ya `View`) | Text search box | Click karne par **Detail Popup Modal** (`basic-modal`) khulta hai jahan nested table/data dekh ya edit kar sakte hain |
+| **`boolean`** / **`checkbox`** | `"Yes"` ya `"No"` (`boolean`) | — | Inline edit me checkbox |
+| **`currency`** | Indian Rupee (`INR`) formatted amount | — | — |
+| **`date`** | `DD/MM/YYYY` format | Single Date picker (`eq`) | Inline edit me Date picker; Advance filter me Date operators + Date Range |
+| **`datetime`** | `DD/MM/YYYY h:mm a` format | Single Date picker (`eq`) | Inline edit me Date picker; Advance filter me Date operators |
+| **`daterange`** | `DD/MM/YYYY` format | Start Date & End Date picker (`gte` se `lte`) | — |
+| **`time`** | `h:mm a` formatted time | — | — |
+| **`dropdown`** | Selected object ka `.name` (ya value) | Searchable Dropdown (`ddn_field` options) | Inline edit me Dropdown (`onchange` support ke saath) |
+| **`typeahead`** | Selected object ka `.name` (ya value) | Live search autocomplete | — |
+| **`tree_view_selection`** | Raw value | Select box — click karne par Tree View Modal khulta hai | — |
+| **`chips`** | Array / objects ke names comma-separated | Text box (`field.name` search) | — |
+| **`reference_names`** | Referenced objects ke `.name` comma-separated | Text box (`field.name` search) | — |
+| **`color`** | Colored box preview + hex code | — | Copy icon hidden rehta hai |
+| **`html`** | Preview eye icon (empty par `-`) | — | Click karne par **HTML View Modal** khulta hai |
+| **`file`** / **`file_with_preview`** / **`file_with_print`** | Document icon (empty par `-`) | — | `file` click par **File View Modal** khulta hai |
+| **`download_file`** | `field_class` icon (empty par `-`) | — | Click karne par seedhe file download hoti hai |
+| **`template`** | File icon (empty par `-`) | — | Click karne par **Template Modal** khulta hai |
+| **`image`** | Base64 image preview | — | — |
+| **`icon`** | `field_class` me diya Material icon | — | — |
+| **`redirect`** | External link icon | — | — |
+| **`trim_of_string`** | `/` se split karke sirf pehla hissa dikhata hai | — | — |
+| **`pattern`** | Pattern template ke hisab se formatted string | — | — |
+
+> **Tip:** `display_name` set karne par column dot-path (jaise `customer.name`) se value uthata hai, aur `width` / `text_align` se column alignment control hota hai.
+
+---
+
+## 4. Row Click, Double Click & Column Click Behavior
+
+### Row par Click karne par kya hota hai?
+- **Single Click:** Row select/highlight hoti hai. Agar `copyRequired` ON ho to toolbar me **Clone** button active hota hai.
+- **Double Click:** Edit (`UPDATE`) form open hota hai (agar role ke paas `edit` permission ho aur `details.permission_key`/`permission_value` se row locked na ho).
+- **Right Click:** Row ke saare action buttons aur bulk checkbox ek floating context menu me khul jate hain.
+- **Cell Click:** Agar column `info`, `template`, `html`, `file`, ya `download_file` type ka hai to uska dedicated modal ya download action trigger hota hai.
+
+### Column Header par Click karne par kya hota hai?
+- **Column Title ya Sort Icon (`sort`):** Column ascending/descending sort hota hai.
+- **3-Dot Menu (`more_vert`):**
+  - **Advanced Filter:** Equal, Not Equal, Contains, Date Range jaise operator-based filters lagane ke liye.
+  - **Sort Column:** Column sort karne ke liye.
+  - **Copy Column Data:** Poore visible column ka data clipboard par copy karne ke liye.
+  - **Hide Column:** Temporary taur par column ko grid se hide karne ke liye.
+- **Active Filter Badge (`filter_alt`):** Column par advance filter laga ho to seedhe filter edit/clear karne ke liye.
+
+---
+
+## 5. Grid Action Buttons (`action_buttons`)
+
+Aap har row ke sticky action column me ya grid header (`grid_header_button: true`) par ye action types configure kar sakte hain:
+
+- **`UPDATE`**: Edit form modal open karta hai.
+- **`INLINEEDIT`**: Modal kholne ke bajay usi row ko grid ke andar editable bana deta hai (`Save` / `Cancel` buttons ke saath).
+- **`PREVIEW`**: Print preview popup window me HTML dikhata hai.
+- **`TEMPLATE`**: Template modal open karta hai.
+- **`DOWNLOAD`** / **`GETFILE`**: Record se linked PDF/file download karta hai.
+- **`PRINT`**: Direct print template trigger karta hai.
+- **`TDS`**: Dynamic inline form load karta hai.
+- **`COMMUNICATION`**: Communication modal kholta hai.
+- **`DOWNLOAD_QR`**: Record ka QR code download karta hai.
+- **`DELETE_ROW`**: `delete` permission check karke row delete action chalata hai.
+- **`AUDIT_HISTORY`**: `auditHistory` permission check karke record ki change history dikhata hai.
+- **`CANCEL`**: Custom cancel action fire karta hai.
