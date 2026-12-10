@@ -1,0 +1,185 @@
+---
+title: Data, Grid & Search APIs
+description: Technical reference for /rest/rpts/sobj, /rest/public/rpts/sobj, /rest/rpts/gd/:orderBy, /rest/rpts/gd_list, and /rest/rpts/gsd (including QTMP enrichers).
+---
+
+# Data, Grid, Count & Static Data APIs
+
+Mount paths:
+- `/rest/rpts` -> `authenticateJWT` -> `dataRoutes.js` (`RestServiceController`)
+- `/rest/public/rpts` -> `publicLimiter` -> `publicDataRoutes.js` (`RestServiceController`)
+
+Ye saare endpoints `RetrievalQueryHandler` aur `QueryHandler` ke through MongoDB queries dynamically build karte hain (`PojoMaster` metadata + `SearchCriteria` operators).
+
+---
+
+## Common `kvp` Request Payload Format
+
+```json
+{
+  "value": "form_template",
+  "key": "MCLR01",
+  "key2": "APP_ID",
+  "key3": "callback_field_name",
+  "module": "MODULE_NAME",
+  "tab": "tab_name",
+  "role": "ROLE_NAME",
+  "pageNo": 1,
+  "pageSize": 50,
+  "countOnly": false,
+  "data_template": "COMPLETE_OBJECT",
+  "crList": [
+    { "fName": "status", "operator": "eq", "fValue": "Active" }
+  ]
+}
+```
+
+### Supported `crList[].operator` Codes (`QueryHandler.populateQuery`)
+| Code | Meaning | Mongo Operator |
+| :--- | :--- | :--- |
+| `eq` | Exact equal (type-aware: string, boolean, int, double range, date `today`/`last-7-days`) | `$eq` / `$gte+$lte` |
+| `eqic` | Case-insensitive exact match (regex escaped) | `$regex` (`^val$` i) |
+| `neq` | Not equal | `$ne` |
+| `in` / `notin` | `:` ya `##` separated list (converts `._id` to `ObjectId`) | `$in` / `$nin` |
+| `stw` / `stwic` | Starts with / ignore-case | `$regex` (`^val`) |
+| `edw` / `edwic` | Ends with / ignore-case | `$regex` (`val$`) |
+| `cnts` / `cntsic` | Contains / ignore-case (`##` or `:` multi-values) | `$regex` |
+| `ncnts` / `ncntsic` | Not contains / ignore-case | `$not` |
+| `gt` / `lt` / `gte` / `lte` | Range comparisons (dates normalize to midnight / endOfDay) | `$gt` / `$lt` / `$gte` / `$lte` |
+
+---
+
+## 1. Generic Search — `POST /rest/rpts/sobj` & `POST /rest/rpts/sobj/:orderBy`
+- **Public Variant:** `POST /rest/public/rpts/sobj` (unauthenticated, `publicLimiter` applied)
+- **EndPoint Key:** `GET_CUSTOM_TEMPLATE`
+- **Auth:** Private route par `authenticateJWT`, public route par none.
+- **Callers (`ApiService`):**
+  - `GetTempData(payload)` (`api.service.ts:194`)
+  - `GetNestedForm(payload)` (`api.service.ts:318`)
+  - `getAplicationsThemeSetting(payload)` (`api.service.ts:495`)
+  - `getAplicationsSetting(payload)` (`api.service.ts:506`)
+
+### Internal Operations (`RestServiceController.genericSearch` -> `RetrievalQueryHandler.processApplicationSobjCall`)
+1. `req.user` hone par `ApplicationUser` resolve karta hai.
+2. `orderBy` missing hone par `PojoMaster.defaultSortBy` (fallback `"name"`) ya `"-createdDate,-updateDate"` use karta hai.
+3. `cacheService.getModel(kvp.value)` se Mongoose model resolve karta hai.
+4. `enrichQueryWithDefaultCriteria()` `PojoMaster.level` (`APPID`/`REFCODE`), `PojoMaster.enrich_query_with` (`appid`, `refcode`, `branch`, `department`, `created_by`, etc.), aur role-level `AppResourceCriteria` rules apply karta hai.
+5. `queryHandler.enrichQuery()` request ke `crList` ko `QueryCriteria` me convert karta hai.
+6. **Special case `value === "form_template"`:** DB templates ko `templateHandler.getTemplate(appId_name)` se enrich karta hai aur user ke `templateTabIdSet` / `fevouriteTemplateTabIdSet` ke according `tabs` aur `templateTabs` filter karta hai.
+7. **Default case:** `collectionHandler.findAllDocumentsWithListQueryCriteria()` se paginated array return karta hai.
+
+### Response
+- `200 OK`: `Array<Object>` (matching records ya enriched `form_template` objects).
+- `500`: `{ "error": "Failed to Get Template ..." }`
+
+---
+
+## 2. Grid Paginated Data & Total Count — `POST /rest/rpts/gd/:orderBy`
+
+- **EndPoint Key:** `GET_GRID_DATA`
+- **Auth:** **JWT Required**
+- **Callers (`ApiService` & `DocApiService`):**
+  - `getGridData(payload)` (`api.service.ts:154`)
+  - `GetFilterGridData(payload)` (`api.service.ts:264`)
+  - `getDashletMster`, `getMongoDashletMster`, `getMongoDashbord` (`api.service.ts:169-189`)
+  - `GetHostName`, `getNextFormData`, `getReportLoadGridData`, `getFavouriteData`, `getUserNotification`, `getGridRunningData` (`api.service.ts:330-604`)
+  - `DocApiService` (`doc-api.service.ts:58`)
+
+### Request
+- Path Param: `orderBy` (`"null"` bhejne par `PojoMaster.defaultSortBy` use hota hai)
+- Body (`kvp`): `kvp.value` me `;`-separated collection name (first part `colName = columns[0]` use hota hai), `pageNo`, `pageSize`, `countOnly`, `tab`, `crList`.
+
+### Internal Operations (`RestServiceController.getDataForGrid` -> `RetrievalQueryHandler.processCoreMasterGridDataCall`)
+1. `colName = kvp.value.split(";")[0]` resolve karta hai.
+2. `enrichQueryWithDefaultCriteria()` + `queryHandler.enrichQuery()` apply karta hai.
+3. `alert_notification` collection par empty `{ data: [], dataSize: 0 }` return karta hai.
+4. Baaki sabhi collections ke liye `collectionHandler.count()` run karta hai; `kvp.countOnly === true` hone par `data: null`, warna `findAllDocumentsWithListQueryCriteria()` se `data` array fetch karta hai.
+
+### Response
+```json
+{
+  "data_size": 124,
+  "data": [ { "_id": "...", "name": "..." } ]
+}
+```
+Error par: `{ "error": "Unexpected Error occured while call" }`
+
+---
+
+## 3. Multi-Grid / Tab Counts — `POST /rest/rpts/gd_list`
+
+- **EndPoint Key:** `GET_COUNT_DATA`
+- **Auth:** **JWT Required**
+- **Callers (`ApiService`):**
+  - `getGridCountData(payloads)` (`api.service.ts:111`)
+  - `getTabCountData(payloads)` (`api.service.ts:119`)
+  - `gridCountDataCall(payload)` (`api.service.ts:127`)
+
+### Request
+Array of `kvp` objects:
+```json
+[
+  { "value": "orders", "key3": "orders_tab", "adkeys": { "index": 0 }, "crList": [] },
+  { "value": "invoices", "key3": "invoices_tab", "crList": [] }
+]
+```
+
+### Internal Operations (`RestServiceController.getMultiGridData`)
+`Promise.all` ke through har `kvp` item ke liye parallel `retrievalQueryHandler.getCountWithQueryCriteria(employee, kvp)` execute karta hai.
+
+### Response
+```json
+{
+  "success": [
+    { "data_size": 42, "value": "orders", "field": "orders_tab", "adkeys": { "index": 0 } },
+    { "data_size": 15, "value": "invoices", "field": "invoices_tab" }
+  ]
+}
+```
+
+---
+
+## 4. Static / Dropdown / Typeahead / QTMP Data — `POST /rest/rpts/gsd`
+
+- **EndPoint Key:** `GET_STATIC_DATA`
+- **Auth:** **JWT Required**
+- **Callers (`ApiService`):**
+  - `getStatiData()` (`api.service.ts:34-58`)
+  - `staticDataCall(payload)` (`api.service.ts:60`)
+  - `GetTypeaheadData(payload)` (`api.service.ts:275`)
+  - `DynamicApiCall(payload)` jab path `/gsd` par end ho (`api.service.ts:239`)
+
+### Request
+Array of `kvp` objects (default `status != "Inactive"` criterion automatically append hota hai aur `pageSize == 0` ko `1000` set kiya jata hai):
+```json
+[
+  { "value": "adm:UNIT_TYPE", "key3": "unit_list", "pageSize": 0, "crList": [] },
+  { "value": "country", "key3": "country_list", "pageSize": 50 },
+  { "value": "QTMP:GET_FORM_AND_GRID_FIELDS_BY_TAB_ID", "data": { "tab": { "_id": "..." } } }
+]
+```
+
+### Internal Operations (`RestServiceController.getStaticData` -> `RetrievalQueryHandler.getStaticDataResultForCoreMasters`)
+1. **Agar `value` me `"QTMP"` ho (`invokeQtmp` -> `CoreMethodHandlers.processQueryTempalte`):**
+   - `FieldEnricherProperties` (`key = values[1]`) lookup karta hai aur `server/core/services/fieldEnrichers/*` class dynamically `execute(...)` karta hai (e.g. `getFormAndGridFieldsByTabIdFieldEnricher.js`, `getTabListFromModuleLIstFieldEnricher.js`).
+2. **Standard Master Values (`prepareCoreKvpForStaticDataSearch`):**
+   - `adm:<TYPE>` -> `additional_master` collection par `type == <TYPE>` filter add karta hai.
+   - `*_reference` (`form_field_reference`, `grid_reference`, etc.) -> `_reference` strip karta hai.
+   - `available_status` -> `status_master` map karta hai.
+   - `country`, `state`, `city`, `adm` -> string names ya `keyValue` return karta hai.
+   - `project_module`, `lead_contact`, `account_list`, `default` -> `COMPLETE_OBJECT`, `OBJECT_FOR_LIST`, `ExportConfiguration`, ya `Reference` objects (`_id`, `code`, `name`, `version`) return karta hai.
+   - `status` -> `["Active", "Inactive"]`; `class_fields` -> Mongoose schema paths (`commonUtils.getFieldList()`).
+
+### Response
+```json
+{
+  "success": [
+    {
+      "field": "unit_list",
+      "value": "additional_master",
+      "adkeys": null,
+      "data": ["KG", "LTR", "PCS"]
+    }
+  ]
+}
+```

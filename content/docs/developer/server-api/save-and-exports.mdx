@@ -1,0 +1,88 @@
+---
+title: Save & Export APIs
+description: Specification for /rest/ins/save/:coll (CRUD, series generation, duplicate check, attachments, audit log) and /rest/downloads/excelExport.
+---
+
+# Save & Export APIs
+
+Mount paths:
+- `/rest/ins` -> `saveJsonParser` (**50MB** limit) -> `authenticateJWT` -> `saveRoutes.js`
+- `/rest/downloads` -> `authenticateJWT` -> `downloadRoutes.js`
+
+---
+
+## 1. Generic Save / Update — `POST /rest/ins/save/:coll`
+
+- **EndPoint Keys Covered:**
+  - `SAVE_FORM_DATA` (`ins/save/:coll`)
+  - `SAVE_CUSTOM_TEMPLATE` (`ins/save/templates`)
+  - `SAVE_CONTACT_US` (`ins/save/contact_us_query`)
+  - `SAVE_CAREER_WITH_US` (`ins/save/career_with_us`)
+- **Auth:** **JWT Required** (`authenticateJWT`) — Note: `:coll = contact_us_query` aur `career_with_us` bhi `/rest/ins` par JWT check karte hain.
+- **Caller:** `ApiService.SaveFormData(payload)` (`api.service.ts:227`) via `ApiService.saveCall()` (`api.service.ts:245`)
+
+### Request
+- Path Param: `:coll` — Target collection alias/name (e.g. `"form"`, `"templates"`, `"invoice"`, `"user"`).
+- Body: Plain JSON object (max `50MB`, Base64 file attachments supported inside fields like `attachments` ya `pojoMaster.fileTypeFields`).
+
+### Internal Operations (`saveRestController.save` -> `saveFromSqsForSaveCall` -> `InComingDataHandler`)
+1. `userPermissionHandler.getApplicationUser(req)` se requesting user fetch karta hai.
+2. `cacheService.getPojoFromCollection(colName.toLowerCase())` se POJO metadata nikalta hai.
+3. `InComingDataHandler.updateCreatorUpdaterInfoInJson()`:
+   - Active user cache se `requesting_user` attach karta hai.
+   - `createdBy` na ho to `createdBy`, `createdByName`, `createdDate`, aur default `status = "Active"` set karta hai; warna `updatedBy`, `updatedByName`, `updatedDate` set karta hai.
+   - `refCode` empty ho to `user.refCode || Config.DEFAULT_REFCODE` set karta hai.
+4. `FileHandler.handleUploadThroughExcel()` (`upload_data` collection check).
+5. `cacheService.getPojoScope(coll)` ke hisaab se `InComingDataHandler.saveOrUpdateMasterObject()` -> `enrichOjectAndSave()` run hota hai:
+   - **Duplicate Check (`isDuplicate`):** `PojoMaster.primaryKeys` + `PojoMaster.level` (`REFCODE`/`APPID`) se unique query chalata hai. Agar same `_id` hai to `version` increment karta hai; agar different `_id` ya naya insert conflict mile to `{ error: "duplicate error !!!", persisted }` return karta hai.
+   - **Series Generation (`SeriesHandler.populate_series`):** Agar `srNumber` null/0 hai to `AccountBookHandler` (`DAILY` ya `CONTINUOUS`) se `srNumber`, `series`, aur formatted `serialId` generate karta hai.
+   - **Data Enricher (`inDataEnricher`):** `coll === "pojo_master"` aur `class_fields` hone par `POJO_GENERATOR` template se `code_string` generate karta hai.
+   - **Alt Name & ID:** `name` se `altname` (`getTrimmedString`) set karta hai aur `_id` missing hone par naya `ObjectId().toString()` assign karta hai.
+   - **Attachments (`AttachmentHandler.handleAssociatedFile`):** File fields (`attachments`, `trf`, `prescription`, `uploadedFiles`, ya `pojo.fileTypeFields`) me Base64 `uploadData` ko S3 ya local storage (`LocalStorageFileHandler`) par save karta hai aur `S3FolderData` document DB me insert karta hai.
+   - **Persistence & Audit Log (`CollectionHandler.insertDocumentWithLog`):** `findOneAndUpdate(..., { upsert: true, new: true })` se document save karta hai aur `ModificationLog` collection me audit snapshot save karta hai.
+6. Saved document `findDocumentById` se re-fetch karke response me bhejta hai.
+
+### Responses
+```json
+// 200 OK (Success)
+{
+  "success": "success",
+  "data": { "_id": "...", "serialId": "...", "version": 1 }
+}
+```
+```json
+// 200 OK (Business Error / Duplicate)
+{ "error": "duplicate error !!!", "persisted": { "_id": "..." } }
+{ "error": "Error occured while saving, Please re-try after refresh !!!", "details": "..." }
+```
+
+---
+
+## 2. Excel Export — `POST /rest/downloads/excelExport`
+
+- **EndPoint Key:** `EXPORT_GRID_DATA`
+- **Auth:** **JWT Required** (`authenticateJWT`)
+- **Caller:** `ApiService.GetExportExclLink(payload)` (`api.service.ts:361`)
+
+### Request
+```json
+{
+  "kvp": {
+    "value": "orders",
+    "key3": "orders_tab_name",
+    "tab": "orders_tab",
+    "crList": []
+  }
+}
+```
+
+### Internal Operations (`DownloadController.excelExport` -> `PrintReportHandler.createReport`)
+1. `kvp.key3` (tab name) se `GridConfigDetails` lookup karta hai; na milne par `templateHandler.gridMap` ke `gridColumns` se column definitions build karta hai.
+2. `ExportConfiguration` lookup karke `flat` aur `list` column overrides merge karta hai.
+3. `ExcelJS.Workbook` aur `'FirstSheet'` worksheet create karke styled headers (`colorMap`, borders, date `numFmt`) likhta hai.
+4. `pageSize = 75` chunks me `CollectionHandler.findAllDocumentsWithListQueryCriteria()` se matching documents fetch karke rows populate karta hai (`flat`/`list` nested enrichers ke saath).
+5. `workbook.xlsx.writeBuffer()` se binary Excel buffer generate karke `res.send(byteArray)` return karta hai.
+
+### Response
+- `200 OK`: Binary Excel `.xlsx` buffer (`Buffer`).
+- `500`: `{ "error": "Failed to generate Excel report" }`

@@ -1,0 +1,79 @@
+---
+title: Server API Overview
+description: Complete architecture, middleware pipeline, created endpoints inventory, and client-to-server call mapping for node-js-server-code.
+---
+
+# Node.js Server API Reference
+
+Ye section `node-js-server-code` backend (Express `5.x` + Mongoose `8.x`) par **currently created aur active** saare HTTP APIs ki complete developer specification cover karta hai — request structure, response formats, internal controller/handler execution, aur Angular (`client-core-services`) / Next.js (`dynotools-docs`) callers ke saath.
+
+---
+
+## Request Lifecycle & Global Middleware Pipeline
+
+Har incoming HTTP request `server/api/api.js` me is sequence me middleware se guzarti hai:
+
+1. **Security & Compression:** `helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } })`, `app.disable('x-powered-by')`, aur `compression()`.
+2. **CORS:** `CORS_ORIGINS` env whitelist (set hone par strict check) aur `credentials: true` (`refreshToken` HttpOnly cookie support ke liye).
+3. **Request Correlation & Latency Log:** Har request ko `X-Request-Id` (`req.id`) milta hai aur response finish hone par Winston logger latency log karta hai.
+4. **Safe Cookie Parser:** `req.headers.cookie` parse karke `req.cookies` populate karta hai (`decodeURIComponent` error-safe hai).
+5. **Rate Limiting (`express-rate-limit`):**
+   - Global limiter: `600 req / min` per IP (`/health_check` aur `/ready` exempt hain).
+   - Auth routes (`/rest/login/*`): `50 req / 15 min` per IP.
+   - Public routes (`/rest/*`, `/rest/public/rpts/*`): `120 req / min` per IP.
+6. **Route-Specific Body Size Limit:**
+   - Default sabhi JSON routes: `1mb` limit (`413 Payload Too Large` on exceed).
+   - `/rest/ins/*` aur `/rest/rpts/*`: `50mb` JSON limit (form attachments aur large report payloads ke liye).
+7. **Route-Specific Auth Middleware:**
+   - `authMiddleware`: `/rest/login/*` par `text/*` Base64 body read karta hai (`1MB` cap), aur `/cp` par `authenticateJWT` enforce karta hai.
+   - `authenticateJWT`: `Authorization: Bearer <token>` (ya `req.cookies.token`) ko `HS256` algorithm se verify karta hai aur `type === 'refresh'` tokens ko access ke roop me reject karta hai.
+8. **Global 404 & Error Middleware:** Express 5 rejected async promises automatically global error handler `(err, req, res, next)` par forward hoti hain.
+
+---
+
+## Created Server Endpoints Master Inventory
+
+Client `EndPoint` enum (`client-core-services/projects/client-core/src/lib/shared/enums/end-point.enum.ts`) ki **25 created entries** + **2 health/readiness probes** backend par live hain:
+
+| Category | Method & Route | Auth | EndPoint Enum Key(s) | Server Controller / Handler |
+| :--- | :--- | :--- | :--- | :--- |
+| **Auth** | `POST /rest/login/signIn` | Public (`text/plain` Base64) | `AU_SIGNIN` | `AuthController.login` |
+| **Auth** | `POST /rest/login/signUp` | Public (`text/plain` Base64) | `AU_SIGNUP` | `AuthController.signUp` |
+| **Auth** | `POST /rest/login/fp` | Public (`text/plain` Base64) | `AUTH_FORGET_PASSWORD` | `AuthController.forgetPassword` |
+| **Auth** | `POST /rest/login/rp` | Public (`text/plain` Base64) | `AUTH_RESET_PASSWORD` | `AuthController.resetPassword` |
+| **Auth** | `POST /rest/login/cp` | JWT (`authMiddleware`) | `AUTH_CHANGE_PASSWORD` | `AuthController.changePassword` |
+| **Auth** | `POST /rest/login/verify` | Public (`text/plain` Base64) | `USER_VARIFY` | `AuthController.verifyUser` |
+| **Auth** | `POST /rest/login/tfa` | Public (`text/plain` Base64) | `TWO_FACTOR_AUTHENTICATION` | `AuthController.twoFactorAuthentication` |
+| **Auth** | `POST /rest/login/refreshToken` | `refreshToken` cookie/body | `AU_REFRESH_TOKEN` | `AuthController.refreshToken` |
+| **Auth** | `POST /rest/login/signOut` | Public | `AUTH_SIGNOUT` | `AuthController.signOut` |
+| **User** | `POST /rest/user/utvn/v2/:roleName` | JWT (`authenticateJWT`) | `GET_USER_PERMISSION` | `UserController.validateUser` |
+| **Data** | `POST /rest/rpts/sobj` / `/:orderBy` | JWT (`authenticateJWT`) | `GET_CUSTOM_TEMPLATE` | `RestServiceController.genericSearch` |
+| **Data** | `POST /rest/public/rpts/sobj` | Public | `GET_CUSTOM_TEMPLATE` (`PUBLIC`) | `RestServiceController.genericSearch` |
+| **Data** | `POST /rest/rpts/gd/:orderBy` | JWT (`authenticateJWT`) | `GET_GRID_DATA` | `RestServiceController.getDataForGrid` |
+| **Data** | `POST /rest/rpts/gd_list` | JWT (`authenticateJWT`) | `GET_COUNT_DATA` | `RestServiceController.getMultiGridData` |
+| **Data** | `POST /rest/rpts/gsd` | JWT (`authenticateJWT`) | `GET_STATIC_DATA` | `RestServiceController.getStaticData` |
+| **Save** | `POST /rest/ins/save/:coll` | JWT (`authenticateJWT`) | `SAVE_FORM_DATA`, `SAVE_CUSTOM_TEMPLATE`, `SAVE_CONTACT_US`, `SAVE_CAREER_WITH_US` | `saveRestController.save` |
+| **Export** | `POST /rest/downloads/excelExport` | JWT (`authenticateJWT`) | `EXPORT_GRID_DATA` | `DownloadController.excelExport` |
+| **Forms** | `POST /rest/rpts/get_form/:_id` | JWT (`authenticateJWT`) | `GET_FORM` | `RestServiceController.getForm` |
+| **Forms** | `POST /rest/get_form/:_id` | Public | `GET_FORM_PUBLIC` | `RestController.getForm` |
+| **Files/PDF** | `POST /rest/rpts/getfl/:viewOrDownload` | JWT (`authenticateJWT`) | `DOWNLOAD_PDF` | `RestServiceController.getFileToView` |
+| **HTML** | `POST /rest/rpts/get_html/:_id` | JWT (`authenticateJWT`) | `GET_PREVIEW_HTML` | `RestServiceController.getHtml` |
+| **PDF** | `POST /rest/rpts/get_pdf/:_id` | JWT (`authenticateJWT`) | `GET_PDF` | `RestServiceController.getPdf` |
+| **System** | `GET /rest/git/version` | JWT (`authenticateJWT`) | `GIT_VERSION` | `VersionRestController.getVersion` |
+| **System** | `GET /health_check` & `GET /ready` | Public | — | `api.js` inline probes |
+
+---
+
+## Important Client-Server Route Notes
+
+- **`GET_FORM_PUBLIC` URL Mismatch:** Server par public form route `POST /rest/get_form/:_id` par mounted hai (`restServiceRoutes.js`), lekin Angular `EnvService.getApi('GET_FORM_PUBLIC')` `PUBLIC` mode me `publicBaseUrl()` use karta hai, jisse URL `/rest/public/get_form/:_id` banta hai (jo server par exist nahi karta).
+- **Public Mode Limitation:** `/rest/public/rpts` (`publicDataRoutes.js`) par sirf `/sobj` route hai. `PUBLIC` mode me `GET_GRID_DATA`, `GET_STATIC_DATA`, `GET_COUNT_DATA`, ya `SAVE_FORM_DATA` call karne par server `404` return karega.
+
+---
+
+## Server API Reference Pages
+
+- [Authentication & User APIs](/docs/developer/server-api/auth-and-user) — SignIn, SignUp, FP, RP, CP, Verify, 2FA, Refresh Token, SignOut, aur Permission Matrix (`utvn/v2/:roleName`).
+- [Data, Grid & Search APIs](/docs/developer/server-api/data-and-search) — `sobj`, `public/rpts/sobj`, `gd/:orderBy`, `gd_list`, aur `gsd` (with `QTMP` dynamic enrichers).
+- [Save & Export APIs](/docs/developer/server-api/save-and-exports) — Generic `:coll` persistence pipeline (`InComingDataHandler`, series, duplicate check, attachments, audit log) aur `excelExport`.
+- [Forms, HTML, PDF & System APIs](/docs/developer/server-api/forms-html-pdf-and-system) — `get_form`, `getfl`, `get_html`, `get_pdf`, `git/version`, `/health_check`, aur `/ready`.

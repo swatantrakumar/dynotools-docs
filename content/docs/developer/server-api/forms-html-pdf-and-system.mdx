@@ -1,0 +1,136 @@
+---
+title: Forms, HTML, PDF & System APIs
+description: Specification for /rest/rpts/get_form, /rest/get_form, /rest/rpts/getfl, /rest/rpts/get_html, /rest/rpts/get_pdf, /rest/git/version, /health_check, and /ready.
+---
+
+# Forms, File View, HTML, PDF & System APIs
+
+---
+
+## 1. Get Form Definition
+
+### Private Form — `POST /rest/rpts/get_form/:_id`
+- **EndPoint Key:** `GET_FORM`
+- **Auth:** **JWT Required** (`authenticateJWT`)
+- **Controller:** `RestServiceController.getForm`
+
+### Public Form — `POST /rest/get_form/:_id`
+- **EndPoint Key:** `GET_FORM_PUBLIC`
+- **Auth:** Public (`publicLimiter`)
+- **Controller:** `RestController.getForm`
+
+> **URL Mismatch Note:** `ApiService.GetForm(payload)` (`api.service.ts:294`) `PUBLIC` mode me `EnvService.getApi('GET_FORM_PUBLIC')` call karta hai, jo URL `/rest/public/get_form/:_id` banata hai — jabki server par route `/rest/get_form/:_id` par mounted hai.
+
+### Internal Operations & Response
+`templateHandler.formMap.get(req.params._id)` se cached Form definition fetch karke return karta hai:
+```json
+// 200 OK
+{ "success": { "_id": "...", "name": "...", "tableFields": [], "tab_list_buttons": [] } }
+// Error
+{ "error": "Error occured while fetching form : ..." }
+```
+
+---
+
+## 2. File View / Download Link — `POST /rest/rpts/getfl/:viewOrDownload`
+
+- **EndPoint Key:** `DOWNLOAD_PDF`
+- **Auth:** **JWT Required** (`authenticateJWT`)
+- **Caller:** `ApiService.DownloadFile(payload)` (`api.service.ts:460`)
+
+### Request
+- Path Param: `viewOrDownload` (`"view"` / `"download"`)
+- Body: `S3FolderData` / folder metadata object containing `{ "key": "prod/.../file.pdf" }`.
+
+### Internal Operations (`RestServiceController.getFileToView` -> `AttachmentHandler.getAttachmentLink`)
+- Agar `Config.FILE_SYSTEM === 'S3'`, to S3 presigned URL call karta hai.
+- Warna `local` mode me `process.cwd()` + `folder.key` normalized local file path return karta hai.
+
+### Response
+```json
+{ "success": "D:/.../prod/.../file.pdf" }
+// Error
+{ "error": "Unexpected Error Occured while saving" }
+```
+
+---
+
+## 3. HTML Preview — `POST /rest/rpts/get_html/:_id`
+
+- **EndPoint Key:** `GET_PREVIEW_HTML`
+- **Auth:** **JWT Required** (`authenticateJWT`)
+- **Caller:** `ApiService.GetPreviewHtml(payload)` (`api.service.ts:385`)
+
+### Request
+- Path Param: `_id` (document `_id`)
+- Body (`kvp`): `{ "value": "<collection_name>", ... }`
+
+### Internal Operations (`RestServiceController.getHtml` -> `ApplicationHtmlHandler.getHtmlForObject`)
+1. `cacheService.getModel(kvp.value)` se document by `_id` fetch karta hai.
+2. `HtmlHandler.getTemplate()` -> `HtmlTemplateHandler.getDefaultTemplate()` se `PojoMaster.templateName` (ya `object.print_template`) ke basis par `email_template` fetch karta hai aur `[INCLUDE_TEMPLATE:...]` placeholders resolve karta hai (`NunjucksService.getIncludedTemplateBill()`).
+3. `HtmlTemplateHandler.prepareHtmlStringReponse()` me `MY_BRANCH`, `MY_CONFIG` attach karke `NunjucksService.getConvertedObjectFromFreeMarkerReportingTemplate()` + `FreemarkerTemplateWriter` se HTML render karta hai.
+
+### Response
+```json
+{ "success": "<html>...</html>" }
+```
+
+---
+
+## 4. PDF Generation — `POST /rest/rpts/get_pdf/:_id`
+
+- **EndPoint Key:** `GET_PDF`
+- **Auth:** **JWT Required** (`authenticateJWT`)
+- **Caller:** `ApiService.GetPdfData(payload)` (`api.service.ts:395`)
+
+### Request
+- Path Param: `_id` (document `_id`)
+- Body (`kvp`): `{ "value": "<collection_name>", ... }`
+
+### Internal Operations (`RestServiceController.getPdf` -> `HtmlTemplateHandler.getPdfBytesArray`)
+1. `ApplicationHtmlHandler.getHtmlForObject(_id, kvp, result)` call karke HTML prepare karta hai.
+2. `SpecialCharacter` replacements apply karta hai (`escapeRegExp` safe regex ke saath).
+3. `ClientsPdfEvents` aur `emailTemplate.events_text` merge karke `PdfEventHandler.populatePdfEventsValues()` se dynamic headers, footers, dates, images, aur tables populate karta hai.
+4. `HtmlToPdf.createAnySizePdfFromHtmlDynamicMultipleHeaderFooters()` pooled headless Chromium browser (`HtmlToPdf.getBrowser()`) me naya page open karke PDF buffer render karta hai aur `finally` me page close karta hai.
+
+### Response
+`{ "success": ... }` (ya error key agar template/PDF fail ho).
+
+---
+
+## 5. Git Version Info — `GET /rest/git/version`
+
+- **EndPoint Key:** `GIT_VERSION`
+- **Auth:** **JWT Required** (`authenticateJWT`)
+- **Caller:** `ApiService.gitVersion()` (`api.service.ts:544`, `AuthService.GetUserInfoFromToken` ke andar login ke baad call hota hai)
+
+### Internal Operations (`VersionRestController.getVersion`)
+1. Async `fs.readFile` se `server/controllers/git.properties` read karne ki koshish karta hai.
+2. File na milne par non-blocking `execFile` (`git rev-parse HEAD`, `git rev-parse --abbrev-ref HEAD`, `git describe --tags`) run karke JSON object return karta hai.
+
+### Response
+```json
+{
+  "git.commit.id": "a1b2c3d...",
+  "git.branch": "main",
+  "git.build.version": "v1.0.0"
+}
+```
+
+---
+
+## 6. Health & Readiness Probes (`api.js`)
+
+### Liveness — `GET /health_check`
+- **Auth:** Public (Rate limit exempt)
+- **Response (`200 OK`):**
+```json
+{ "status": "ok", "message": "API is working!" }
+```
+
+### Readiness — `GET /ready`
+- **Auth:** Public (Rate limit exempt)
+- **Internal Check:** Verify karta hai `mongoose.connection.readyState === 1` aur startup caches (`LoadCache`, `TemplateHandler`, `PermissionHandler`) load ho chuke hain.
+- **Response:**
+  - `200 OK`: `{ "status": "ready", "db": "connected" }`
+  - `503 Service Unavailable`: `{ "status": "not_ready", "dbReady": false, "cacheReady": false }`

@@ -1,0 +1,305 @@
+---
+title: Authentication & User APIs
+description: Complete specification of /rest/login/* and /rest/user/utvn/v2/:roleName endpoints — Base64 request format, JWT/Cookie lifecycle, internal operations, and callers.
+---
+
+# Authentication & User APIs
+
+Mount paths:
+- `/rest/login` -> `authMiddleware` -> `authRoutes.js` (`AuthController`)
+- `/rest/user` -> `authenticateJWT` -> `userRoutes.js` (`UserController`)
+
+Sabhi `/rest/login/*` endpoints (except `refreshToken` aur `signOut`) client ke `EncryptionService.encryptRequest(payload)` se **Base64-encoded JSON string** (`Content-Type: text/plain`) expect karte hain, jise `authMiddleware` read karke `req.body` me set karta hai aur `AuthController.decodeRequestBody()` decode karta hai.
+
+---
+
+## 1. Sign In — `POST /rest/login/signIn`
+
+- **EndPoint Key:** `AU_SIGNIN`
+- **Auth:** Public (`authLimiter`: 50 req / 15 min per IP)
+- **Callers:**
+  - Angular: `AuthService.Signin(payload)` (`client-core/.../auth.service.ts:239`)
+  - Docs Portal BFF: `POST /api/auth/signin` (`dynotools-docs/src/app/api/auth/signin/route.ts:32`)
+
+### Request
+`Content-Type: text/plain` (Base64 encoded JSON):
+```json
+{
+  "userId": "user@example.com",
+  "password": "UserPassword@123"
+}
+```
+
+### Internal Operations (`AuthController.login`)
+1. `decodeRequestBody()` Base64 string ko JSON me decode karta hai (invalid hone par `400`).
+2. `ApplicationSetting` fetch karta hai aur `User.findOne({ email: body.userId })` se user lookup karta hai.
+3. Check karta hai `user.enabled === true` (unverified hone par `400`).
+4. `user.validPassword(body.password)` (`crypto.pbkdf2` + `timingSafeEqual`) verify karta hai.
+5. **Wrong password:** `badCredentialHandle()` `wrongLoginAttempt` increment karta hai; limit cross hone par `accountStatus = "Locked"` aur `lockTime` set karke DB update karta hai (`400`).
+6. **2FA enabled check:** Agar `applicationSetting.authenticationSettings.twoFactorAuthentication` true hai aur `user.disableTwoFactorAuthentication` false hai -> `handleTwoFactorAuthenticationResponse()` 8-digit code generate karke `Authentication_Code` email bhejta hai aur `{ message: "two_factor" }` return karta hai.
+7. **Direct success:** `createJwtToken` (15m HS256 access token, `type: 'access'`) aur `createRefreshToken` (7d HS256 refresh token, `type: 'refresh'`) banata hai, `refreshToken` HttpOnly cookie set karta hai, `handleSignin()` inactive days / password reset expiry check karta hai, aur `lastLoginTime` update karke `wrongLoginAttempt` reset karta hai.
+
+### Responses
+```json
+// 200 OK (Normal Login)
+{
+  "token": "<jwt-access-token>",
+  "expiresIn": 900,
+  "message": "" // optional: "notify" | "reset" | lock message
+}
+```
+```json
+// 200 OK (2FA Required)
+{ "message": "two_factor" }
+```
+```json
+// 400 Bad Request
+{ "message": "Password Entered is not correct", "wrongLoginAttempt": 1 }
+{ "message": "User has not been verified." }
+{ "message": "User not Registered." }
+```
+
+---
+
+## 2. Sign Up — `POST /rest/login/signUp`
+
+- **EndPoint Key:** `AU_SIGNUP`
+- **Auth:** Public (`authLimiter`)
+- **Caller:** `AuthService.Signup(payload)` (`auth.service.ts:292`)
+
+### Request (`text/plain` Base64)
+```json
+{
+  "userId": "user@example.com",
+  "email": "user@example.com",
+  "name": "John Doe",
+  "mobileNumber": "9876543210",
+  "password": "StrongPassword@1",
+  "admin": false,
+  "domain": "https://app.example.com/verify"
+}
+```
+
+### Internal Operations (`AuthController.signUp`)
+1. Required fields (`userId`, `email`, `password`) validate karta hai.
+2. `User.findOne({ email: signUpRequest.userId.toLowerCase() })` se duplicate check karta hai.
+3. 32-byte hex `verificationCode` generate karke naya `User` create karta hai (`user.setPassword()` se salt + pbkdf2 hash), `enabled = Config.AUTH.USER.ENABLED` (`false`), `accountStatus = "Active"`.
+4. `authMode === 'email'` aur `!isUserEnabled` hone par `EmailTemplateHandler.generateNotificationUsingTemplate("USER_NEW_ACCOUNT_TEMPLATE_JWT", emailList, url)` se verification alert queue karta hai (`central_notifier` DB me insert).
+5. `ApplicationUser` collection me user exist na ho to `InComingDataHandler.saveOrUpdateMasterObject(new Map(), "user", userObj)` ke through `app_application_user` record create karta hai.
+
+### Responses
+- `200 OK`: `{ "message": "User registered successfully" }`
+- `400 Bad Request`: `{ "message": "This Email is already registerd." }` ya `"Failed to add user."`
+- `500 / 501`: Email send error ya SMS OTP unconfigured message.
+
+---
+
+## 3. Forgot Password — `POST /rest/login/fp`
+
+- **EndPoint Key:** `AUTH_FORGET_PASSWORD`
+- **Auth:** Public (`authLimiter`)
+- **Caller:** `AuthService.TryForgotPassword(payload)` (`auth.service.ts:341`)
+
+### Request (`text/plain` Base64)
+```json
+{
+  "userId": "user@example.com",
+  "admin": false
+}
+```
+
+### Internal Operations (`AuthController.forgetPassword`)
+1. `User.findOne({ email: fpRequest.userId })` fetch karta hai aur `user.enabled` check karta hai.
+2. `authMode === 'email'` par `crypto.randomInt` se 8-digit `passwordResetCode` aur `resetCodeGenerateTime` save karta hai.
+3. `USER_NEW_ACCOUNT_TEMPLATE` email template ke saath notification enqueue karta hai.
+
+### Responses
+- `200 OK`: `{ "message": "Reset password is successful, notification with a verification code has been sent to your registered user id" }`
+- `400 Bad Request`: `{ "message": "User not found." }` / `"User has not been enabled yet."`
+
+---
+
+## 4. Reset Password — `POST /rest/login/rp`
+
+- **EndPoint Key:** `AUTH_RESET_PASSWORD`
+- **Auth:** Public (`authLimiter`)
+- **Caller:** `AuthService.SaveNewPassword(payload)` (`auth.service.ts:369`)
+
+### Request (`text/plain` Base64)
+```json
+{
+  "userId": "user@example.com",
+  "code": "12345678",
+  "newPassword": "NewPassword@123"
+}
+```
+
+### Internal Operations (`AuthController.resetPassword`)
+1. `User.findOne({ email: resetPasswordRequest.userId })` fetch karta hai.
+2. Verify karta hai ki `user.passwordResetCode` non-empty hai aur `code == user.passwordResetCode`.
+3. `user.setPassword(newPassword)` se naya hash save karta hai, `lastPasswordResetDate` update karta hai, aur `passwordResetCode = ""` clear karta hai.
+
+### Responses
+- `200 OK`: `{ "message": "Reset password is successful" }`
+- `400 Bad Request`: `{ "message": "Verification code is invalid" }` / `"User not found."`
+
+---
+
+## 5. Change Password — `POST /rest/login/cp`
+
+- **EndPoint Key:** `AUTH_CHANGE_PASSWORD`
+- **Auth:** **JWT Required** (`authMiddleware` `req.path` ke end me `/cp` detect karke `authenticateJWT` run karta hai)
+- **Caller:** `AuthService.changePassword(payload)` (`auth.service.ts:397`)
+
+### Request (`text/plain` Base64 + `Authorization: Bearer <token>`)
+```json
+{
+  "currentPassword": "OldPassword@123",
+  "newPassword": "NewPassword@123"
+}
+```
+
+### Internal Operations (`AuthController.changePassword`)
+1. `req.user.email` (JWT se) ke basis par `User.findOne({ email: userId })` load karta hai.
+2. `validPassword(newPassword)` check karta hai taaki new aur old password same na hon.
+3. `validPassword(currentPassword)` true hone par `user.setPassword(newPassword)` + `lastPasswordResetDate` update karta hai.
+
+### Responses
+- `200 OK`: `{ "message": "Your password has been updated successfully." }`
+- `400 Bad Request`: `"New Password and Old Password cannot be same."` / `"Incorrect Current Password."`
+- `401 Unauthorized`: Token missing/invalid hone par.
+
+---
+
+## 6. Verify User — `POST /rest/login/verify`
+
+- **EndPoint Key:** `USER_VARIFY`
+- **Auth:** Public (`authLimiter`)
+- **Caller:** `AuthService.userVarify(payload)` (`auth.service.ts:427`)
+
+### Request (`text/plain` Base64)
+```json
+{
+  "user": "user@example.com",
+  "code": "<verificationCode>"
+}
+```
+
+### Internal Operations (`AuthController.verifyUser`)
+`User.findOne({ email: verifyRequest.user })` par `user.verificationCode` match karta hai, match hone par `user.enabled = true`, `user.verificationCode = ""` save karta hai.
+
+### Responses
+- `200 OK`: `{ "message": "User has been verified successfully" }`
+- `400 Bad Request`: `{ "message": "User Verification Failed" }`
+
+---
+
+## 7. Two-Factor Authentication — `POST /rest/login/tfa`
+
+- **EndPoint Key:** `TWO_FACTOR_AUTHENTICATION`
+- **Auth:** Public (`authLimiter`)
+- **Callers:**
+  - Angular: `AuthService.authenticateUser(payload)` (`auth.service.ts:499`)
+  - Docs Portal BFF: `POST /api/auth/tfa` (`dynotools-docs/src/app/api/auth/tfa/route.ts:32`)
+
+### Request (`text/plain` Base64)
+```json
+{
+  "userId": "user@example.com",
+  "code": "87654321"
+}
+```
+
+### Internal Operations (`AuthController.twoFactorAuthentication`)
+1. `User.findOne({ email: userId })` aur `ApplicationSetting` fetch karta hai.
+2. `user.authenticationCode` match hone par code clear (`""`) karta hai, access + refresh JWT issue karta hai, `refreshToken` cookie set karta hai, aur `handleSigninResponse()` execute karta hai.
+
+### Responses
+- `200 OK`: `{ "token": "<access-jwt>", "expiresIn": 900 }` (plus optional `message`)
+- `400 Bad Request`: `{ "message": "Verification code is invalid" }`
+
+---
+
+## 8. Refresh Access Token — `POST /rest/login/refreshToken`
+
+- **EndPoint Key:** `AU_REFRESH_TOKEN`
+- **Auth:** `refreshToken` HttpOnly cookie (ya `req.body.refreshToken`)
+- **Callers:**
+  - Angular: `AuthService.RefreshToken()` (`auth.service.ts:99`)
+  - Docs Portal BFF: `refreshBackendAccessToken()` (`dynotools-docs/src/lib/backend-auth.ts:225`)
+
+### Request
+Empty `{}` body with `{ withCredentials: true }` (cookie `refreshToken`), ya JSON `{ "refreshToken": "<jwt>" }`.
+
+### Internal Operations (`AuthController.refreshToken`)
+1. `jwt.verify(refreshToken, secretKey.key, { algorithms: ['HS256'] })` verify karta hai.
+2. `decoded.type === 'refresh'` check karta hai.
+3. User lookup karke `enabled` aur `accountStatus !== 'locked'` validate karta hai.
+4. Naya 15m access token + rotated 7d `refreshToken` cookie issue karta hai.
+
+### Responses
+- `200 OK`: `{ "token": "<new-access-jwt>", "expiresIn": 900, "message": "Token refreshed successfully." }`
+- `401 Unauthorized`: `"Refresh token not found."` / `"Invalid or expired refresh token."` / `"Account is locked."`
+
+---
+
+## 9. Sign Out — `POST /rest/login/signOut`
+
+- **EndPoint Key:** `AUTH_SIGNOUT`
+- **Auth:** Public
+- **Callers:**
+  - Angular: `AuthService.SignOut()` (`auth.service.ts:123`)
+  - Docs Portal BFF: `POST /api/auth/signout` (`dynotools-docs/src/app/api/auth/signout/route.ts:12`)
+
+### Internal Operations & Response
+`res.clearCookie('refreshToken', { httpOnly: true, secure, sameSite, path: '/' })` call karke:
+- `200 OK`: `{ "message": "Signed out successfully." }`
+
+---
+
+## 10. Validate User & Fetch Permissions — `POST /rest/user/utvn/v2/:roleName`
+
+- **EndPoint Key:** `GET_USER_PERMISSION`
+- **Auth:** **JWT Required** (`authenticateJWT`)
+- **Callers:**
+  - Angular: `AuthService.GetUserInfoFromToken(payload, loginRedirect)` (`auth.service.ts:170`)
+  - Docs Portal BFF: `fetchUserProfile()` (`dynotools-docs/src/lib/backend-auth.ts:45` with `roleName = "null"`)
+
+### Request
+- Path Param: `roleName` (e.g. `"null"` ya specific role name string)
+- Headers: `Authorization: Bearer <access-token>`
+- Body: `{ "key": "<access-token>" }`
+
+### Internal Operations (`UserController.validateUser` -> `PermissionHandler.getPermissionLists`)
+1. `userPermissionHandler.getApplicationUser(req)` JWT ke `req.user.email` se `ApplicationUser` fetch karta hai (`_id name email appId refCode`).
+2. `PermissionHandler.getPermissionLists(user, result, roleName)`:
+   - Startup par cached `cacheService.userIdWithAppRoleIds` (`appId#refCode#_id`) se user ke `AppRole` IDs nikalta hai.
+   - `TemplateTab`, `ProjectModules`, `Menu`, aur `Template` merge karta hai.
+   - `roleName` filter apply karke `rollList` aur nested `permission` tree (`module -> menuMap -> submenuMap/templateTabMap -> access/grid/details`) build karta hai.
+   - `cacheService.userIdWithTemplateTabIdMap` me allowed tab IDs store karta hai.
+3. `user['chart'] = permissionHandler.getMongoPermission()` attach karke `result['user'] = user` return karta hai.
+
+### Response
+```json
+{
+  "rollList": [{ "_id": "...", "code": "...", "name": "Admin" }],
+  "permission": {
+    "MODULE_NAME": {
+      "details": { "_id": "...", "name": "...", "title": "..." },
+      "menuMap": {
+        "MENU_NAME": {
+          "details": { "_id": "...", "name": "...", "label": "..." },
+          "templateTabMap": {
+            "TAB_NAME": {
+              "access": ["VIEW", "ADD", "EDIT"],
+              "label": "...",
+              "details": { "_id": "..." }
+            }
+          }
+        }
+      }
+    }
+  },
+  "user": { "_id": "...", "name": "...", "email": "...", "appId": "...", "refCode": "...", "chart": false }
+}
+```

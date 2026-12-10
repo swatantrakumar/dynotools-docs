@@ -1,0 +1,10 @@
+{
+  "title": "Server API",
+  "pages": [
+    "index",
+    "auth-and-user",
+    "data-and-search",
+    "save-and-exports",
+    "forms-html-pdf-and-system"
+  ]
+}

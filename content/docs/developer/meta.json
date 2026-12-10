@@ -6,6 +6,7 @@
     "form-methods-reference",
     "backend-field-keys",
     "field-types",
-    "grid-architecture-and-methods"
+    "grid-architecture-and-methods",
+    "server-api"
   ]
 }
